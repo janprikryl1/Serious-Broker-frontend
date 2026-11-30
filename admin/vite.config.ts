@@ -10,6 +10,15 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    // Jediná kopie Reactu i pro závislosti (recharts a jeho react-redux).
+    dedupe: ["react", "react-dom"],
+  },
+  optimizeDeps: {
+    // recharts se načítá jen líně na stránce AI asistent → Historie. Bez
+    // předbalení při startu ho Vite přibalí až za běhu s novým hashem a
+    // stránka dostane dvě kopie Reactu ("Invalid hook call"); přes proxy
+    // webu navíc nedorazí automatický reload, který by to spravil.
+    include: ["recharts"],
   },
   // Nasazuje se jako subpath na stejné doméně jako `web` — díky tomu je
   // localStorage (a v něm token) stejný origin a nemusí se nikam předávat.
