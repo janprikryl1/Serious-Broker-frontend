@@ -152,8 +152,6 @@ export const InvestmentPlanProvider = ({ children }: Props) => {
             return;
         }
 
-        showToast.info(t('Saving investment plan...'));
-
         try {
             setIsLoading(true);
 
@@ -186,7 +184,7 @@ export const InvestmentPlanProvider = ({ children }: Props) => {
                 investment_amount: investmentAmount,
             });
 
-            showToast.success(t('Investment plan saved successfully'));
+            showToast.success(t('Saved'));
 
             if (!id) {
                 navigate("/profile/my_investment_plans");
