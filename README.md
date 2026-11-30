@@ -124,3 +124,15 @@ npm run lint       # biome
 npm run lint:fix
 npm run format     # prettier
 ```
+
+## AI asistent
+
+Plovoucí chat vpravo dole na všech stránkách s hlavičkou a patičkou (`MainLayout` v `web/src/Router.tsx`).
+Komponenta je `web/src/components/aiChat/AiChatWidget.tsx` a nastavení `aiChatConfig` ve `web/src/env.ts`.
+Text aktuální stránky bere z elementu `<main id="main-content">` (bez navigace a patičky).
+Prvky, které do kontextu nepatří, označ atributem `data-ai-chat-ignore`.
+
+Texty veřejných stránek pro asistenta se přeindexují v administraci (články a slovník čte asistent živě z DB):
+**/admin/ai_chat → Přeindexovat web**. Stránka projde veřejné stránky ve skrytých iframech
+(stejná doména, takže vidí vykreslený text SPA) a pošle ho do API.
+Backend, konfigurace a bezpečnostní pravidla: `docs/ai-chat.md` v repozitáři API.

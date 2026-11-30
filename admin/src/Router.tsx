@@ -99,6 +99,21 @@ const ServerErrorLog = lazy(() =>
     default: m.ServerErrorLog,
   }))
 )
+const AiChatOverview = lazy(() =>
+  import("@/pages/AiChatOverview.tsx").then((m) => ({
+    default: m.AiChatOverview,
+  }))
+)
+const AiChatContent = lazy(() =>
+  import("@/pages/AiChatContent.tsx").then((m) => ({
+    default: m.AiChatContent,
+  }))
+)
+const AiChatHistory = lazy(() =>
+  import("@/pages/AiChatHistory.tsx").then((m) => ({
+    default: m.AiChatHistory,
+  }))
+)
 const ServerDataValidation = lazy(() =>
   import("@/pages/ServerDataValidation.tsx").then((m) => ({
     default: m.ServerDataValidation,
@@ -308,6 +323,30 @@ export const Router: FC = () => {
           element={
             <Suspense fallback={<PageLoader />}>
               <ServerDataValidation />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.aiChat}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AiChatOverview />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.aiChatContent}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AiChatContent />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.aiChatHistory}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AiChatHistory />
             </Suspense>
           }
         />

@@ -1,4 +1,4 @@
-import {FC, lazy} from "react";
+import {FC, lazy, Suspense} from "react";
 import {Navigate, Outlet, Route, Routes} from "react-router-dom";
 import {routes} from "./utils/constants";
 import {PageLoader} from "./components/reusable/PageLoader.tsx";
@@ -72,13 +72,22 @@ const InvestedAmount = lazy(() => import("./pages/profile/investmentPlan/Investe
 const TrafficLights = lazy(() => import("./pages/profile/investmentPlan/TrafficLights.tsx").then(module => ({ default: module.TrafficLights })));
 const EditInvestmentPlan = lazy(() => import("./pages/profile/investmentPlan/EditInvestmentPlan.tsx").then(module => ({ default: module.EditInvestmentPlan })));
 
+// AI asistent má vlastní chunk a načte se až po vykreslení stránky - na první obsah nečeká.
+const AiChatWidget = lazy(() => import("./components/aiChat/AiChatWidget.tsx").then(module => ({ default: module.AiChatWidget })));
+
 const MainLayout: FC = () => {
     return (
         <>
             <UnverifiedHeaderInfo />
             <Header />
-            <Outlet />
+            {/* <main> ohraničuje obsah stránky - AI asistent z něj bere kontext aktuální stránky (aiChatConfig.contentSelector). */}
+            <main id="main-content">
+                <Outlet />
+            </main>
             <Footer />
+            <Suspense fallback={null}>
+                <AiChatWidget />
+            </Suspense>
         </>
     );
 };

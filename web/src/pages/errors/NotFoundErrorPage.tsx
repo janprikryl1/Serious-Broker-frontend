@@ -11,17 +11,17 @@ export const NotFoundErrorPage: FC = () => {
 
     return (
         <div
-            className="tw-bg-cover tw-bg-center tw-bg-no-repeat tw-w-screen tw-h-screen tw-flex tw-flex-col tw-justify-center tw-items-center tw-text-center tw-px-4"
+            className="tw-bg-cover tw-bg-center tw-bg-no-repeat tw-w-full tw-min-h-[calc(100svh-8rem)] tw-flex tw-flex-col tw-justify-center tw-items-center tw-text-center tw-px-4 tw-overflow-hidden"
             style={{ backgroundImage: `url(${errorGraphics})` }}
         >
-            <div className="tw-mt-0 md:tw-mt-[-200px]">
-                <div className="tw-font-semibold tw-text-white tw-text-xs md:tw-text-base tw-tracking-[0.3em] tw-uppercase tw--mb-5 md:tw-mb-14">
+            <div className="tw-w-full tw-max-w-3xl tw-py-12">
+                <div className="tw-font-semibold tw-text-white tw-text-xs md:tw-text-base tw-tracking-[0.3em] tw-uppercase tw-mb-2 md:tw-mb-4">
                     {t("ERROR")}
                 </div>
-                <div className="tw-font-thin tw-text-secondary tw-text-[8rem] sm:tw-text-[12rem] md:tw-text-[16rem] lg:tw-text-[20rem] tw-leading-none tw-pt-14 md:tw-mt-[-100px] tw-mb-14 md:tw-mb-[-20px]">
+                <div className="tw-font-thin tw-text-secondary tw-text-[clamp(8rem,28vw,16rem)] tw-leading-none tw-mb-6">
                     404
                 </div>
-                <h5 className="tw-font-light md:tw-text-2xl tw-text-white tw-mt-14 tw-mb-0">
+                <h5 className="tw-font-light md:tw-text-2xl tw-text-white tw-mb-3">
                     {t("Page Not Found")}
                 </h5>
                 <p className="tw-text-sm md:tw-text-base tw-text-gray-300 tw-mb-8 tw-max-w-md tw-mx-auto">

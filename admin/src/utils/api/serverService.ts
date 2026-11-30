@@ -4,7 +4,9 @@ import type {
   DataValidationResponse,
   ErrorLogParams,
   ErrorLogResponse,
+  SaveRecipientsResponse,
   ServerInfoResponse,
+  TestValidationEmailResponse,
 } from "@/utils/types/server.ts"
 
 export const getServerInfo = async (): Promise<ServerInfoResponse> => {
@@ -38,6 +40,26 @@ export const getDataValidation = async (
   const res = await api.get<DataValidationResponse>(
     "server/get_data_validation.php",
     { params: { days: params.days ?? 30, status: params.status ?? "all" } }
+  )
+  return res.data
+}
+
+export const saveDataValidationRecipients = async (
+  recipients: string[]
+): Promise<SaveRecipientsResponse> => {
+  const res = await api.post<SaveRecipientsResponse>(
+    "server/save_data_validation_recipients.php",
+    { recipients }
+  )
+  return res.data
+}
+
+export const testDataValidationEmail = async (
+  recipient?: string
+): Promise<TestValidationEmailResponse> => {
+  const res = await api.post<TestValidationEmailResponse>(
+    "server/test_data_validation_email.php",
+    recipient ? { recipient } : {}
   )
   return res.data
 }
