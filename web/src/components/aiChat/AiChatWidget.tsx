@@ -1,7 +1,9 @@
 import {
+  type CSSProperties,
   type FC,
   type FormEvent,
   type KeyboardEvent,
+  type PointerEvent,
   useCallback,
   useEffect,
   useId,
@@ -18,6 +20,12 @@ import { collectPageContext } from "./pageContext.ts";
 
 /** Konverzace přežije přechod mezi stránkami i reload, ale ne zavření karty. */
 const STORAGE_KEY = "sb_ai_chat_conversation";
+
+/** Na mobilu je chat bottom sheet, který jde zavřít stažením dolů. */
+const MOBILE_QUERY = "(max-width: 575.98px)";
+/** Stažení o víc než tolik px (nebo rychlé švihnutí) sheet zavře, jinak se vrátí. */
+const DRAG_CLOSE_DISTANCE = 120;
+const DRAG_CLOSE_VELOCITY = 0.5; // px/ms
 
 let messageCounter = 0;
 const newId = () => `m${Date.now()}-${messageCounter++}`;
@@ -46,6 +54,9 @@ export const AiChatWidget: FC = () => {
   const listRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{ startY: number; lastY: number; lastTime: number; velocity: number } | null>(null);
 
   useEffect(
     () => () => {
@@ -99,6 +110,7 @@ export const AiChatWidget: FC = () => {
       closeTimerRef.current = null;
     }
     setClosing(false);
+    setDragOffset(0);
     setOpen(true);
   }, []);
 
@@ -113,9 +125,47 @@ export const AiChatWidget: FC = () => {
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
       setClosing(false);
+      setDragOffset(0);
       setOpen(false);
     }, 200);
   }, [open, closing]);
+
+  // Stažení sheetu za hlavičku (úchyt, titulek) dolů. Tlačítka v hlavičce gesto nespouští.
+  const onDragStart = (event: PointerEvent<HTMLElement>) => {
+    if (closing || !window.matchMedia(MOBILE_QUERY).matches) return;
+    if ((event.target as HTMLElement).closest("button")) return;
+    dragRef.current = { startY: event.clientY, lastY: event.clientY, lastTime: event.timeStamp, velocity: 0 };
+    try {
+      // Tažení pokračuje i mimo hlavičku; bez capture gesto funguje taky, jen méně plynule.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // neplatný pointerId (např. syntetická událost) - ignorovat
+    }
+    setDragging(true);
+  };
+
+  const onDragMove = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const elapsed = Math.max(1, event.timeStamp - drag.lastTime);
+    drag.velocity = (event.clientY - drag.lastY) / elapsed;
+    drag.lastY = event.clientY;
+    drag.lastTime = event.timeStamp;
+    setDragOffset(Math.max(0, event.clientY - drag.startY));
+  };
+
+  const onDragEnd = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    setDragging(false);
+    const offset = Math.max(0, event.clientY - drag.startY);
+    if (offset > DRAG_CLOSE_DISTANCE || (offset > 30 && drag.velocity > DRAG_CLOSE_VELOCITY)) {
+      close();
+    } else {
+      setDragOffset(0);
+    }
+  };
 
   const updateAssistant = (id: string, change: (message: AiChatMessage) => AiChatMessage) => {
     setMessages((current) => current.map((m) => (m.id === id ? change(m) : m)));
@@ -195,11 +245,24 @@ export const AiChatWidget: FC = () => {
 
   return (
     <div className="ai-chat" data-ai-chat-ignore="">
-      {open && <div className={`ai-chat__backdrop${closing ? " ai-chat__backdrop--closing" : ""}`} onClick={close} aria-hidden="true" />}
+      {open && (
+        <div
+          className={`ai-chat__backdrop${closing ? " ai-chat__backdrop--closing" : ""}`}
+          style={dragOffset > 0 && !closing ? { opacity: Math.max(0.2, 1 - dragOffset / 500) } : undefined}
+          onClick={close}
+          aria-hidden="true"
+        />
+      )}
       {open && (
         <section
           id={panelId}
-          className={`ai-chat__panel${maximized ? " ai-chat__panel--maximized" : ""}${closing ? " ai-chat__panel--closing" : ""}`}
+          className={`ai-chat__panel${maximized ? " ai-chat__panel--maximized" : ""}${closing ? " ai-chat__panel--closing" : ""}${dragging ? " ai-chat__panel--dragging" : ""}`}
+          // Posun při tažení; zavírací animace na něj naváže (--ai-chat-drag-offset v @keyframes).
+          style={
+            dragOffset > 0
+              ? ({ transform: `translateY(${dragOffset}px)`, "--ai-chat-drag-offset": `${dragOffset}px` } as CSSProperties)
+              : undefined
+          }
           role="dialog"
           aria-modal="false"
           aria-labelledby={titleId}
@@ -207,7 +270,13 @@ export const AiChatWidget: FC = () => {
             if (event.key === "Escape") close();
           }}
         >
-          <header className="ai-chat__header">
+          <header
+            className="ai-chat__header"
+            onPointerDown={onDragStart}
+            onPointerMove={onDragMove}
+            onPointerUp={onDragEnd}
+            onPointerCancel={onDragEnd}
+          >
             <div className="ai-chat__handle" aria-hidden="true" />
             <h2 id={titleId} className="ai-chat__title">
               {t("AI assistant")}

@@ -1,6 +1,8 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: rendered text blocks are never reordered, the position is their identity
 import { type FC, type MouseEvent, type ReactNode, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
+import { PROTECTED_ROUTES, routes } from "../../utils/constants";
+import { useUserContext } from "../../utils/providers/providerUser.tsx";
 
 /**
  * Bezpečné vykreslení odpovědi AI (podmnožina Markdownu: odstavce, odrážky,
@@ -40,9 +42,23 @@ const internalPath = (href: string): string | null => {
   }
 };
 
+/**
+ * Stránka jen pro přihlášené (stejná pravidla jako přesměrování v ProviderUser).
+ * Nepřihlášeného by poslala na úvod, takže odkaz vede přes přihlášení a po něm
+ * zpátky na cílovou stránku (`?redirect=`, ověřuje getSafeRedirect).
+ */
+const viaSignInIfProtected = (path: string, signedIn: boolean): string => {
+  if (signedIn) return path;
+  const pathname = path.split(/[?#]/)[0];
+  const isProtected = PROTECTED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  return isProtected ? `${routes.signIn}?redirect=${encodeURIComponent(path)}` : path;
+};
+
 const Link: FC<{ href: string; children: ReactNode; onNavigate?: () => void }> = ({ href, children, onNavigate }) => {
   const navigate = useNavigate();
-  const path = internalPath(href);
+  const { user } = useUserContext();
+  const internal = internalPath(href);
+  const path = internal === null ? null : viaSignInIfProtected(internal, user !== undefined);
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!path || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
