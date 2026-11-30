@@ -92,7 +92,7 @@ export const CryptocurrencyRow: FC<Props> = ({ data, isLast, allCurrencies = [],
         }
 
         try {
-            const response = await removeFromWatchList(foundCoin.id);
+            const response = await removeFromWatchList(foundCoin.id, WatchListEnum.Coin);
 
             if (response?.status === 200) {
                 setIsInWatchlist(false);
@@ -109,7 +109,7 @@ export const CryptocurrencyRow: FC<Props> = ({ data, isLast, allCurrencies = [],
     return (
         <Link
             to={`${routes.graphsRecommendationDetailURL}${data.asset_label}`}
-            state={{ isInWatchlist, assetId: foundAssetCoin?.id }}
+            state={{ isInWatchlist, assetId: allCoinsIDs.find((coin) => coin.asset_label.toUpperCase() === assetSymbol)?.id }}
         >
             <div className={`table-row d-flex align-items-stretch tw-text-xs sm:tw-text-sm md:tw-text-base ${isLast ? 'last-row' : ''}`}>
                 {/* CoinMarketCap position */}

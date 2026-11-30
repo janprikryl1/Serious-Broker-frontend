@@ -28,7 +28,7 @@ export const ArticleCard: FC<Props> = ({data, link = "article", setData}) => {
 
     try {
       const response = isCurrentlyInWatchlist
-        ? await removeFromWatchList(data.id)
+        ? await removeFromWatchList(data.id, WatchListEnum.Article)
         : await addToWatchList(data.id, WatchListEnum.Article);
 
       if (response?.status === 200) {

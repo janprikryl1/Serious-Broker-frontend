@@ -37,7 +37,7 @@ export const AssetCard: FC<Props> = ({ index, label, details, data, inWatchList,
     
     const handleRemoveFromWatchList = async () => {
         try {
-            const response = await removeFromWatchList(index);
+            const response = await removeFromWatchList(index, WatchListEnum.Asset);
             if (response?.status === 200) {
                 // @ts-ignore
                 setAssets((prevState) => prevState.map((assetItem) => assetItem.id === index ? {...assetItem, in_watchlist: false} : assetItem));

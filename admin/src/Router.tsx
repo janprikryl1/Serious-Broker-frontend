@@ -114,6 +114,11 @@ const AiChatHistory = lazy(() =>
     default: m.AiChatHistory,
   }))
 )
+const AiChatMarketBrief = lazy(() =>
+  import("@/pages/AiChatMarketBrief.tsx").then((m) => ({
+    default: m.AiChatMarketBrief,
+  }))
+)
 const ServerDataValidation = lazy(() =>
   import("@/pages/ServerDataValidation.tsx").then((m) => ({
     default: m.ServerDataValidation,
@@ -347,6 +352,14 @@ export const Router: FC = () => {
           element={
             <Suspense fallback={<PageLoader />}>
               <AiChatHistory />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.aiChatMarketBrief}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AiChatMarketBrief />
             </Suspense>
           }
         />

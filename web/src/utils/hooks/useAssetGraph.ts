@@ -58,7 +58,7 @@ export const useAssetGraph = (propName?: string) => {
 
         try {
             if (isInWatchList) {
-                const response = await removeFromWatchList(asset.id);
+                const response = await removeFromWatchList(asset.id, WatchListEnum.Asset);
                 if (response?.status === 200) {
                     setAsset({...asset, in_watchlist: false});
                 }
