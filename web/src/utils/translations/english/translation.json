@@ -523,5 +523,11 @@
     "Prepared by AI from current news on {{date}}. This is not investment advice.": "Prepared by AI from current news on {{date}}. This is not investment advice.",
     "Ask the AI assistant": "Ask the AI assistant",
     "How is the market doing right now?": "How is the market doing right now?",
-    "30 days": "30 days"
+    "30 days": "30 days",
+    "What is the Fear & Greed index?": "What is the Fear & Greed index?",
+    "The Fear & Greed index measures the mood of investors on the crypto market on a scale from 0 to 100. CoinMarketCap calculates it every day from market data such as price momentum, volatility and trading activity, and from sentiment indicators.": "The Fear & Greed index measures the mood of investors on the crypto market on a scale from 0 to 100. CoinMarketCap calculates it every day from market data such as price momentum, volatility and trading activity, and from sentiment indicators.",
+    "investors are worried and many sell, prices tend to be under pressure.": "investors are worried and many sell, prices tend to be under pressure.",
+    "no strong mood either way.": "no strong mood either way.",
+    "optimism and buying prevail, sometimes to the point of euphoria.": "optimism and buying prevail, sometimes to the point of euphoria.",
+    "Some investors read it as a contrarian signal (\"be greedy when others are fearful\"), but it does not predict prices. The overview next to it explains what is moving the mood today.": "Some investors read it as a contrarian signal (\"be greedy when others are fearful\"), but it does not predict prices. The overview next to it explains what is moving the mood today."
 }

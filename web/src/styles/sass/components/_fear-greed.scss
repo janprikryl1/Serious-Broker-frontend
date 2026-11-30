@@ -11,6 +11,10 @@
   --fg-border: rgba(44, 37, 35, 0.12);
   --fg-muted: #6b625c;
 
+  // Nad obsahem úvodního slideru: jeho .content (z-index 2) přesahuje dolů
+  // a zachytával by kliknutí na šipky přehledu. Pod hlavičkou i chatem.
+  position: relative;
+  z-index: 3;
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 24px;
@@ -153,6 +157,32 @@
 
   &__note {
     margin: 0;
+  }
+
+  &__about {
+    margin-top: 12px;
+    font-size: 0.85rem;
+
+    summary {
+      color: var(--secondary-color-on-light);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    p,
+    ul {
+      margin: 8px 0 0;
+      line-height: 1.5;
+    }
+
+    ul {
+      padding-left: 1.1em;
+    }
+
+    li {
+      margin-bottom: 4px;
+      list-style: disc;
+    }
   }
 
   &__skeleton {
@@ -325,6 +355,7 @@ html[data-bs-theme='dark'] .fear-greed {
   --fg-border: rgba(249, 248, 246, 0.14);
   --fg-muted: #c9bfb6;
 
+  .fear-greed__about summary,
   .fear-greed__link {
     color: var(--secondary-color-on-dark);
   }

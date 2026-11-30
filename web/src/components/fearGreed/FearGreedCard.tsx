@@ -162,6 +162,33 @@ export const FearGreedCard: FC<Props> = ({ coin }) => {
             <p className="fear-greed__note">
               {t("The index shows the mood of the whole crypto market, not of a single coin.")}
             </p>
+            {/* Vysvětlení pro laiky; nativní <details> je přístupné bez vlastního stavu. */}
+            <details className="fear-greed__about">
+              <summary>{t("What is the Fear & Greed index?")}</summary>
+              <p>
+                {t(
+                  "The Fear & Greed index measures the mood of investors on the crypto market on a scale from 0 to 100. CoinMarketCap calculates it every day from market data such as price momentum, volatility and trading activity, and from sentiment indicators."
+                )}
+              </p>
+              <ul>
+                <li>
+                  <strong>0–19 {t("Extreme fear")}</strong>, <strong>20–39 {t("Fear")}</strong>:{" "}
+                  {t("investors are worried and many sell, prices tend to be under pressure.")}
+                </li>
+                <li>
+                  <strong>40–59 {t("Neutral")}</strong>: {t("no strong mood either way.")}
+                </li>
+                <li>
+                  <strong>60–79 {t("Greed")}</strong>, <strong>80–100 {t("Extreme greed")}</strong>:{" "}
+                  {t("optimism and buying prevail, sometimes to the point of euphoria.")}
+                </li>
+              </ul>
+              <p>
+                {t(
+                  "Some investors read it as a contrarian signal (\"be greedy when others are fearful\"), but it does not predict prices. The overview next to it explains what is moving the mood today."
+                )}
+              </p>
+            </details>
           </>
         ) : (
           <div className="fear-greed__skeleton" aria-busy="true" />

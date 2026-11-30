@@ -1672,5 +1672,11 @@
     "Prepared by AI from current news on {{date}}. This is not investment advice.": "Připravila AI z aktuálních zpráv {{date}}. Nejde o investiční doporučení.",
     "Ask the AI assistant": "Zeptat se AI asistenta",
     "How is the market doing right now?": "Jak si teď stojí trh?",
-    "30 days": "30 dní"
+    "30 days": "30 dní",
+    "What is the Fear & Greed index?": "Co je index strachu a chamtivosti?",
+    "The Fear & Greed index measures the mood of investors on the crypto market on a scale from 0 to 100. CoinMarketCap calculates it every day from market data such as price momentum, volatility and trading activity, and from sentiment indicators.": "Index strachu a chamtivosti (Fear & Greed) měří náladu investorů na kryptotrhu na stupnici 0 až 100. CoinMarketCap ho každý den počítá z tržních dat, jako je cenová dynamika, volatilita a obchodní aktivita, a z ukazatelů nálady.",
+    "investors are worried and many sell, prices tend to be under pressure.": "investoři mají obavy a mnozí prodávají, ceny bývají pod tlakem.",
+    "no strong mood either way.": "trh nemá výraznou náladu ani jedním směrem.",
+    "optimism and buying prevail, sometimes to the point of euphoria.": "převládá optimismus a nakupování, někdy až euforie.",
+    "Some investors read it as a contrarian signal (\"be greedy when others are fearful\"), but it does not predict prices. The overview next to it explains what is moving the mood today.": "Někteří investoři ho čtou jako signál proti davu („buď chamtivý, když se ostatní bojí“), cenu ale nepředpovídá. Přehled vedle vysvětluje, co náladou hýbe dnes."
 }
