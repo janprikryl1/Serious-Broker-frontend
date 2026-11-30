@@ -441,5 +441,13 @@
     "The message is too long (max. {{count}} characters).": "The message is too long (max. {{count}} characters).",
     "The assistant is not available right now. Please try again later.": "The assistant is not available right now. Please try again later.",
     "Show the AI assistant on the website": "Show the AI assistant on the website",
-    "When turned off, the chat button in the bottom right corner is hidden on all your devices.": "When turned off, the chat button in the bottom right corner is hidden on all your devices."
+    "When turned off, the chat button in the bottom right corner is hidden on all your devices.": "When turned off, the chat button in the bottom right corner is hidden on all your devices.",
+    "Portfolio (AI draft)": "New portfolio",
+    "Investment plan (AI draft)": "New investment plan",
+    "Buy traffic light (AI draft)": "New buy traffic light",
+    "Sell traffic light (AI draft)": "New sell traffic light",
+    "Rules: {{count}}": "Rules: {{count}}",
+    "Open pre-filled form": "Open pre-filled form",
+    "Nothing is saved until you check the form and save it.": "Nothing is saved until you check the form and save it.",
+    "The form was pre-filled by the AI assistant. Check it and save it.": "The form was pre-filled by the AI assistant. Check it and save it."
 }

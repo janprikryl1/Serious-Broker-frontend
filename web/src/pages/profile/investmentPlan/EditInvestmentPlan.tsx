@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Form, Modal } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { readAiChatDraft } from "../../../utils/functions/aiChatDraft.ts";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { InvestmentPlanLayout } from "../../../components/profile/myPortfolio/InvestmentPlanLayout.tsx";
 import { Button, ButtonColor } from "../../../components/reusable/Button.tsx";
@@ -73,6 +74,9 @@ export const EditInvestmentPlan = () => {
     isLoading
   } = useInvestmentPlanContext();
 
+  const { id } = useParams<{ id: string }>();
+  // Název indexu z AI konceptu, dokud se index nenačte v seznamu níže.
+  const aiDraft = readAiChatDraft(useLocation(), "investment_plan");
   const { assets, loading, totalPages, getAssets } = useAssets();
   const [allCurrencies, setAllCurrencies] = useState<CryptoCurrencyAdminType[]>([]);
   const [tradingCoins, setTradingCoins] = useState<string[]>([]);
@@ -186,7 +190,7 @@ export const EditInvestmentPlan = () => {
 
   return (
     <>
-      <TitleHeader title={t("Edit Investment Plan")} secondaryTitle={name ? name : undefined} />
+      <TitleHeader title={id ? t("Edit Investment Plan") : t("New Investment Plan")} secondaryTitle={name ? name : undefined} />
       <div className="container">
 
         <div className="tw-mt-6 tw-flex tw-flex-col tw-gap-8">
@@ -232,6 +236,8 @@ export const EditInvestmentPlan = () => {
                     <span className="tw-font-medium">{selectedAsset.name}</span>
                     <span className="tw-text-stone-400 tw-text-xs sm:tw-text-sm">{formatCoins(selectedAsset.coins)}</span>
                   </div>
+                ) : aiDraft && !isCustomPortfolio && binanceAssetId === aiDraft.binance_asset_id ? (
+                  <span className="tw-font-medium">{aiDraft.index_name}</span>
                 ) : (
                   <span className="tw-text-stone-400">{t("No portfolio selected")}</span>
                 )}

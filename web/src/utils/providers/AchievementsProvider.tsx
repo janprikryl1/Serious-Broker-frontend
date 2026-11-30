@@ -6,6 +6,7 @@ import {CustomSwal} from "../functions/customSwal.ts";
 import {AchievementType} from "../types/user/AchievementType.ts";
 const AchievementAnimation = lazy(() => import("../../components/achievment/AchievementAnimation.tsx").then((m) => ({ default: m.AchievementAnimation })));
 import {PageLoader} from "../../components/reusable/PageLoader.tsx";
+import {onAiChatDataChanged} from "../functions/aiChatDraft.ts";
 
 type AchievementsContextType = {
     achievements: AchievementType[];
@@ -43,7 +44,12 @@ export const AchievementsProvider: React.FC<{ children: ReactNode }> = ({ childr
         const intervalId = setInterval(() => {
             loadAchievements();
         }, 60000); // 60000 ms = 1 minute
-        return () => clearInterval(intervalId); 
+        // AI asistent označil achievementy jako přečtené - načíst znovu.
+        const unsubscribe = onAiChatDataChanged("achievements", loadAchievements);
+        return () => {
+            clearInterval(intervalId);
+            unsubscribe();
+        };
     }, [prevUnreadCount, user?.id]);
 
     useEffect(() => {

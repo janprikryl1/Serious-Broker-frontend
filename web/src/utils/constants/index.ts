@@ -76,6 +76,8 @@ export const routes = {
         newInvestmentPlanInvestedAmount: "/profile/new_investment_plan/invested_amount",
         newInvestmentPlanTrafficLights: "/profile/new_investment_plan/traffic_lights",
         editInvestmentPlan: "/profile/edit_investment_plan/:id",
+        /** Nový plán v jednom formuláři, předvyplněný AI asistentem. */
+        newInvestmentPlanFromDraft: "/profile/edit_investment_plan",
         myInvestmentPlans: "/profile/my_investment_plans",
         myTrafficLights: "/profile/my_traffic_lights",
         dashboard: "/profile/dashboard",

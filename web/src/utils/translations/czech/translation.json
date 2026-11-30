@@ -1593,5 +1593,13 @@
     "The message is too long (max. {{count}} characters).": "Zpráva je příliš dlouhá (max. {{count}} znaků).",
     "The assistant is not available right now. Please try again later.": "Asistent je teď nedostupný. Zkuste to prosím později.",
     "Show the AI assistant on the website": "Zobrazovat AI asistenta na webu",
-    "When turned off, the chat button in the bottom right corner is hidden on all your devices.": "Po vypnutí se tlačítko chatu vpravo dole skryje na všech vašich zařízeních."
+    "When turned off, the chat button in the bottom right corner is hidden on all your devices.": "Po vypnutí se tlačítko chatu vpravo dole skryje na všech vašich zařízeních.",
+    "Portfolio (AI draft)": "Nové portfolio",
+    "Investment plan (AI draft)": "Nový investiční plán",
+    "Buy traffic light (AI draft)": "Nový nákupní semafor",
+    "Sell traffic light (AI draft)": "Nový prodejní semafor",
+    "Rules: {{count}}": "Počet pravidel: {{count}}",
+    "Open pre-filled form": "Otevřít předvyplněný formulář",
+    "Nothing is saved until you check the form and save it.": "Nic se neuloží, dokud formulář nezkontrolujete a neuložíte.",
+    "The form was pre-filled by the AI assistant. Check it and save it.": "Formulář předvyplnil AI asistent. Zkontrolujte ho a uložte."
 }

@@ -1,6 +1,7 @@
 import { api } from "./axiosInstance.ts";
 import { backendUrl } from "../../env.ts";
 import type {
+  AiChatDraft,
   AiChatHistoryResponse,
   AiChatRequest,
   AiChatStreamHandlers,
@@ -79,6 +80,18 @@ export const streamAiChat = async (
         break;
       case "tool":
         if (typeof data.label === "string") handlers.onTool(data.label);
+        break;
+      case "draft":
+        if (
+          (data.kind === "portfolio" || data.kind === "investment_plan" || data.kind === "traffic_light") &&
+          typeof data.form === "object" &&
+          data.form !== null
+        ) {
+          handlers.onDraft(data as unknown as AiChatDraft);
+        }
+        break;
+      case "action":
+        if (data.area === "watchlist" || data.area === "achievements") handlers.onAction(data.area);
         break;
       case "done":
         finished = true;

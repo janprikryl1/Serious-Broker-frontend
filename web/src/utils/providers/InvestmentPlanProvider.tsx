@@ -1,4 +1,4 @@
-import {createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useState} from "react";
+import {createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useNavigate, useParams} from "react-router-dom";
 import {getInvestmentPlan, saveInvestmentPlan} from "../api/investmentPlanService.ts";
@@ -7,6 +7,7 @@ import {InvestmentFrequency} from "../../pages/profile/investmentPlan/RecurringI
 import {routes} from "../constants";
 import {showToast} from "../../components/toast/toastHelper.tsx";
 import {captureEvent} from "../posthog.ts";
+import {readAiChatDraft} from "../functions/aiChatDraft.ts";
 
 type Props = {
     children: ReactNode;
@@ -97,11 +98,36 @@ export const InvestmentPlanProvider = ({ children }: Props) => {
         fetchPlan();
     }, [id]);
 
+    // Nový plán předvyplněný AI asistentem (/profile/edit_investment_plan bez id).
+    // Uloží ho až uživatel tlačítkem ve formuláři.
+    const appliedDraftRef = useRef<object | null>(null);
+    useEffect(() => {
+        if (id) return;
+        const draft = readAiChatDraft(location, "investment_plan");
+        if (!draft || appliedDraftRef.current === draft) return;
+        appliedDraftRef.current = draft;
+        setName(draft.name);
+        setDescription(draft.description);
+        setIsCustomPortfolio(false);
+        setUserPortfolioId(null);
+        setBinanceAssetId(draft.binance_asset_id);
+        if (draft.investment_amount !== null) setInvestmentAmount(draft.investment_amount);
+        setCurrency(draft.currency);
+        setFrequency(draft.frequency as InvestmentFrequency);
+        setDay(draft.day_of_period);
+        if (draft.investment_hour !== null) setHour(draft.investment_hour);
+        setStartDate(draft.start_date);
+        setBuyTrafficLightId(draft.buy_traffic_light_id);
+        setSellTrafficLightId(draft.sell_traffic_light_id);
+        showToast.info(t("The form was pre-filled by the AI assistant. Check it and save it."));
+    }, [id, location, t]);
+
     // Redirect to first step when page is refreshed
     useEffect(() => {
         const isIntroPage = location.pathname.includes(routes.profile.newInvestmentPlanIntro);
         const isNamePage = location.pathname.includes(routes.profile.newInvestmentPlanName);
-        const isEditPage = location.pathname.includes("/profile/edit_investment_plan/");
+        // Úprava plánu i nový plán z AI asistenta (/profile/edit_investment_plan bez id).
+        const isEditPage = location.pathname.startsWith(routes.profile.newInvestmentPlanFromDraft);
 
         if (!isIntroPage && !isNamePage && !isEditPage && !name) {
             navigate(routes.profile.newInvestmentPlanIntro, { replace: true });

@@ -6,6 +6,7 @@ import {WatchListSkeleton} from "../../../components/profile/watchList/WatchList
 import {NoItemsInWatchList} from "../../../components/profile/watchList/NoItemsInWatchList.tsx";
 import {WatchListTable} from "../../../components/profile/watchList/WatchListTable.tsx";
 import {TitleHeader} from "../../../components/about/TitleHeader.tsx";
+import {onAiChatDataChanged} from "../../../utils/functions/aiChatDraft.ts";
 
 export const MyWatchList: FC = () => {
   const {t} = useTranslation();
@@ -22,6 +23,8 @@ export const MyWatchList: FC = () => {
       }
     };
     fetchWatchList();
+    // AI asistent přidal nebo odebral položku - načíst znovu.
+    return onAiChatDataChanged("watchlist", fetchWatchList);
   }, []);
 
   return (
