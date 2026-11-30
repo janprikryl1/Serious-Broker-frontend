@@ -6,6 +6,8 @@ import type {
   AiChatCrawledPage,
   AiChatEffort,
   AiChatHistory,
+  AiChatMarketBrief,
+  AiChatMarketBriefStatus,
   AiChatModels,
   AiChatSettingsResponse,
   AiChatPurgeResponse,
@@ -105,6 +107,21 @@ export const getAiChatConversation = async (
   const res = await api.get<AiChatConversationDetail>(
     "ai_chat/admin/history.php",
     { params: { conversation: id } }
+  )
+  return res.data
+}
+
+export const getAiChatMarketBrief = async (): Promise<AiChatMarketBriefStatus> => {
+  const res = await api.get<AiChatMarketBriefStatus>("ai_chat/admin/market_brief.php")
+  return res.data
+}
+
+/** Vygeneruje dnešní přehled trhu znovu (hledání na webu trvá desítky sekund). */
+export const refreshAiChatMarketBrief = async (): Promise<{ brief: AiChatMarketBrief; message: string }> => {
+  const res = await api.post<{ brief: AiChatMarketBrief; message: string }>(
+    "ai_chat/admin/market_brief.php",
+    {},
+    { timeout: 150000 }
   )
   return res.data
 }

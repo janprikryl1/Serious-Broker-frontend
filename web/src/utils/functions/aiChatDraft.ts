@@ -20,6 +20,16 @@ export const onAiChatDataChanged = (
   return () => window.removeEventListener(AI_CHAT_DATA_CHANGED_EVENT, listener);
 };
 
+/** Událost na `window`: otevři AI asistenta a rovnou pošli dotaz (např. z karty nálady trhu). */
+export const AI_CHAT_OPEN_EVENT = "sb:ai-chat-open";
+
+export type AiChatOpenDetail = { prompt: string };
+
+export const openAiChat = (prompt: string) => {
+  const detail: AiChatOpenDetail = { prompt };
+  window.dispatchEvent(new CustomEvent(AI_CHAT_OPEN_EVENT, { detail }));
+};
+
 /** Stránka s formulářem, který AI asistent předvyplní. */
 export const AI_CHAT_DRAFT_PATHS: Record<AiChatDraftKind, string> = {
   portfolio: "/profile/edit_my_portfolio",

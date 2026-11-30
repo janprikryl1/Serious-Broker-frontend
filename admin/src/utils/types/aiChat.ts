@@ -190,3 +190,32 @@ export type AiChatConversationDetail = {
   signed_in: boolean
   messages: AiChatConversationMessage[]
 }
+
+/** Bod denního přehledu trhu (co může náladu zlepšit / zhoršit). */
+export type AiChatMarketBriefItem = {
+  title: string
+  text: string
+  source_title: string
+  source_url: string
+  date: string | null
+}
+
+/** Denní přehled trhu ke kartě Fear & Greed (ai_chat/cache/market_brief.json). */
+export type AiChatMarketBrief = {
+  date: string
+  generated_at: string
+  model: string
+  index: { date: string; value: number; classification: string }
+  brief: {
+    cs: { summary: string; positives: AiChatMarketBriefItem[]; negatives: AiChatMarketBriefItem[] }
+    en: { summary: string; positives: AiChatMarketBriefItem[]; negatives: AiChatMarketBriefItem[] }
+  }
+  usage: { input: number; output: number; cache_read: number; cache_write: number; web_searches: number }
+  cost: number | null
+}
+
+export type AiChatMarketBriefStatus = {
+  available: boolean
+  brief: AiChatMarketBrief | null
+  lastFailure: { at: number; error: string } | null
+}

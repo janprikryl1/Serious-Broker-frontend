@@ -8,6 +8,7 @@ import {GrowthPotentialSlider} from "../components/index/GrowthPotentialSlider.t
 import {WhyToInvestInCryptocurrencies} from "../components/index/WhyToInvestInCryptocurrencies.tsx";
 import {SEO} from "../components/reusable/SEO.tsx";
 import {getWebsiteSchema} from "../utils/functions/seoSchemas.ts";
+import {FearGreedCard} from "../components/fearGreed/FearGreedCard.tsx";
 
 export const Index: FC = () => {
     const {user} = useUserContext();
@@ -22,6 +23,9 @@ export const Index: FC = () => {
             />
             <SliderPage />
             <SloganSection />
+            <div className="container my-5">
+                <FearGreedCard />
+            </div>
             <GrowthPotentialSlider />
             <WhyToInvestInCryptocurrencies />
             <InvestWithUs />
