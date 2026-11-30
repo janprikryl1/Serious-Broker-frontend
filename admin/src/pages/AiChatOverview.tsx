@@ -37,7 +37,6 @@ import {
 } from "@/utils/hooks/useAiChatStatus.ts"
 import { formatNumber } from "@/utils/functions/aiChatFormat.ts"
 import { StatCard, StatCardSkeleton } from "@/components/StatCard.tsx"
-import { MarketBriefCard } from "@/components/aiChat/MarketBriefCard.tsx"
 import { Button } from "@/components/ui/button.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { Label } from "@/components/ui/label.tsx"
@@ -421,8 +420,6 @@ export const AiChatOverview: FC = () => {
       {config && (
         <LimitsSettings config={config} />
       )}
-
-      <MarketBriefCard />
     </div>
   )
 }

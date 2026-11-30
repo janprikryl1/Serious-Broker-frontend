@@ -26,7 +26,7 @@ export const renderTable = (
 
   const handleToggleWatchList = async (watchListItem: WatchListType): Promise<boolean> => {
     try {
-      const response = await removeFromWatchList(watchListItem.item_id);
+      const response = await removeFromWatchList(watchListItem.item_id, watchListItem.type);
 
       if (response?.status === 200 || response?.status === 204) {
         setRemovedItems((prev) => ({

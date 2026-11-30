@@ -20,12 +20,15 @@ export const addToWatchList = async (itemId: number, itemType: WatchListEnum) =>
 }
 
 
-export const removeFromWatchList = async (itemId: number) => {
+/**
+ * Odebere položku z watchlistu. Typ je povinný: kryptoměna, index a článek
+ * mohou mít stejné ID a bez typu by backend smazal všechny.
+ */
+export const removeFromWatchList = async (itemId: number, itemType: WatchListEnum) => {
     const token = localStorage.getItem("token");
     if (!token) return;
 
     return await api.delete(`watchlist/remove_from_watchlist.php`, {
-        
-        data: { item_id: itemId }
+        data: { item_id: itemId, item_type: itemType }
     });
 };

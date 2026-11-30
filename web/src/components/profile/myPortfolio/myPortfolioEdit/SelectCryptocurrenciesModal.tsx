@@ -263,10 +263,10 @@ export const SelectCryptocurrenciesModal: FC<SelectCryptocurrenciesModalProps> =
 
                 <div
                   className="tw-w-36 tw-shrink-0 tw-flex tw-items-center tw-justify-center tw-px-3 tw-py-2 tw-cursor-pointer hover:tw-text-amber-400 tw-transition-colors tw-bg-transparent"
-                  onClick={() => handleSort(RecommendationGraphEnum.WEEK_ALL_PROFIT)}
+                  onClick={() => handleSort(RecommendationGraphEnum.WEEK_0_PROFIT)}
                 >
                   {t("Profit (7d)")}{" "}
-                  {orderType === RecommendationGraphEnum.WEEK_ALL_PROFIT &&
+                  {orderType === RecommendationGraphEnum.WEEK_0_PROFIT &&
                     (sortDirection === "asc" ? "▲" : "▼")}
                 </div>
 

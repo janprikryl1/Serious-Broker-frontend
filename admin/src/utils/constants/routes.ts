@@ -21,6 +21,7 @@ import {
   Gauge,
   FileText,
   History,
+  Newspaper,
 } from "lucide-react"
 import type { NavigationEntry, NavRoute } from "@/utils/types/Route.ts"
 
@@ -57,6 +58,7 @@ export const routes = {
   aiChat: "ai_chat",
   aiChatContent: "ai_chat/content",
   aiChatHistory: "ai_chat/history",
+  aiChatMarketBrief: "ai_chat/market_brief",
 } as const
 
 /*
@@ -186,6 +188,12 @@ export const navigationStructure: NavigationEntry[] = [
         path: routes.aiChatHistory,
         label: "Historie",
         icon: History,
+        migrated: true,
+      },
+      {
+        path: routes.aiChatMarketBrief,
+        label: "Denní přehled trhu",
+        icon: Newspaper,
         migrated: true,
       },
     ],

@@ -294,9 +294,9 @@ export const CryptocurrenciesListTable: FC = () => {
       <div className="table-header-cell table-header-cell-traded-for__recom pe-3">{t("Traded for")}</div>
       <div
         className="table-header-cell table-header-cell-profit__recom pe-4"
-        onClick={() => handleSort(RecommendationGraphEnum.WEEK_ALL_PROFIT)}
+        onClick={() => handleSort(RecommendationGraphEnum.WEEK_0_PROFIT)}
       >
-        {t("Profit (7d)")} {orderType === RecommendationGraphEnum.WEEK_ALL_PROFIT && (sortDirection === "asc" ? "▲" : "▼")}
+        {t("Profit (7d)")} {orderType === RecommendationGraphEnum.WEEK_0_PROFIT && (sortDirection === "asc" ? "▲" : "▼")}
       </div>
       <div className="table-header-cell table-header-cell-status__recom text-center d-flex align-items-center justify-content-center">
         {t("Status")}

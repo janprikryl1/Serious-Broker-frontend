@@ -55,7 +55,7 @@ export const IndexRow: FC<Props> = ({ asset, setAssets, index, isLast, allCurren
 
     const handleRemoveFromWatchList = async () => {
         try {
-            const response = await removeFromWatchList(index);
+            const response = await removeFromWatchList(index, WatchListEnum.Asset);
             if (response?.status === 200) {
                 setAssets((prevState) =>
                     prevState.map((assetItem) =>

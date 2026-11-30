@@ -2,7 +2,7 @@ import type { FC } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import axios from "axios"
-import { Loader2, Newspaper, RefreshCw } from "lucide-react"
+import { Loader2, RefreshCw } from "lucide-react"
 import {
   getAiChatMarketBrief,
   refreshAiChatMarketBrief,
@@ -15,11 +15,11 @@ import { Button } from "@/components/ui/button.tsx"
 const MARKET_BRIEF_KEY = ["admin", "aiChat", "marketBrief"]
 
 /**
- * AI asistent → Přehled: denní přehled trhu ke kartě Fear & Greed na webu.
- * Generuje ho první návštěvník dne; tady jde vygenerovat znovu (např. po
- * velké zprávě).
+ * AI asistent → Denní přehled trhu: komentář AI ke kartě Nálada trhu
+ * (Fear & Greed) na webu a pro chat. Generuje ho první návštěvník dne;
+ * tady jde vygenerovat znovu (např. po velké zprávě).
  */
-export const MarketBriefCard: FC = () => {
+export const AiChatMarketBrief: FC = () => {
   const queryClient = useQueryClient()
   const query = useQuery<AiChatMarketBriefStatus>({
     queryKey: MARKET_BRIEF_KEY,
@@ -42,16 +42,14 @@ export const MarketBriefCard: FC = () => {
   const brief = data?.brief
 
   return (
-    <section className="space-y-4 rounded-lg border border-border bg-card p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Newspaper className="size-5" />
-            Denní přehled trhu
-          </h2>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold">Denní přehled trhu</h1>
+          <p className="max-w-3xl text-sm text-muted-foreground">
             Komentář AI ke kartě Nálada trhu (Fear &amp; Greed) na webu a pro
-            chat. Vygeneruje ho první návštěvník dne, hledá aktuality na webu.
+            chat. Vygeneruje ho první návštěvník dne a hledá k němu aktuality na
+            webu. Po velké zprávě ho můžete vygenerovat znovu.
           </p>
         </div>
         <Button
@@ -67,7 +65,7 @@ export const MarketBriefCard: FC = () => {
           )}
           {mutation.isPending ? "Generuji…" : "Vygenerovat znovu"}
         </Button>
-      </div>
+      </header>
 
       {query.isError && (
         <Notice tone="error">Přehled se nepodařilo načíst.</Notice>
@@ -84,8 +82,12 @@ export const MarketBriefCard: FC = () => {
         </Notice>
       )}
 
+      {query.isPending && (
+        <div className="h-48 animate-pulse rounded-lg border border-border bg-muted/40" />
+      )}
+
       {brief ? (
-        <div className="space-y-3 text-sm">
+        <section className="space-y-4 rounded-lg border border-border bg-card p-5 text-sm">
           <p className="text-muted-foreground">
             Vygenerováno {toCzechDateFormat(brief.generated_at)} · index{" "}
             {brief.index.value} · {brief.model} · hledání na webu:{" "}
@@ -94,7 +96,7 @@ export const MarketBriefCard: FC = () => {
               ` · cena $${brief.cost.toLocaleString("cs-CZ", { maximumFractionDigits: 4 })}`}
           </p>
           <p>{brief.brief.cs.summary}</p>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {(
               [
                 ["Může náladu zlepšit", brief.brief.cs.positives],
@@ -102,7 +104,7 @@ export const MarketBriefCard: FC = () => {
               ] as const
             ).map(([title, items]) => (
               <div key={title} className="min-w-0 space-y-2">
-                <h3 className="font-medium">{title}</h3>
+                <h2 className="text-base font-semibold">{title}</h2>
                 {items.length === 0 ? (
                   <p className="text-muted-foreground">Nic se zdrojem.</p>
                 ) : (
@@ -126,7 +128,7 @@ export const MarketBriefCard: FC = () => {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       ) : (
         query.isSuccess && (
           <p className="text-sm text-muted-foreground">
@@ -135,6 +137,6 @@ export const MarketBriefCard: FC = () => {
           </p>
         )
       )}
-    </section>
+    </div>
   )
 }

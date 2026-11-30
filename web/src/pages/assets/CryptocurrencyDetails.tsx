@@ -22,7 +22,9 @@ import {getAllHourlyBinanceKlinesData} from "../../utils/api/binanceAPIService.t
 import {CryptoDetailsTab3} from "../../components/tabs/CryptoDetailsTab3.tsx";
 import {WatchlistButton} from "../../components/reusable/WatchlistButton.tsx";
 import {WatchListEnum} from "../../utils/enums/WatchListEnum.ts";
-import {addToWatchList, removeFromWatchList} from "../../utils/api/watchListService.ts";
+import {addToWatchList, getMyWatchList, removeFromWatchList} from "../../utils/api/watchListService.ts";
+import {getAllAssetCoins} from "../../utils/api/assetCalculatorService.ts";
+import {useUserContext} from "../../utils/providers/providerUser.tsx";
 import FallbackCoin from "../../utils/icons/coins/base_gold.png";
 import {captureEvent} from "../../utils/posthog.ts";
 
@@ -71,8 +73,32 @@ export const CryptocurrencyDetails: FC = () => {
     }).format(num);
   };
 
+  // Coin id in the watchlist = binance_index_asset_mapping.id (graphs/all_coins.php), the same as on the list page.
+  // Not the CoinMarketCap id: the watchlist resolves coin names from the mapping table.
+  const {user} = useUserContext();
+  const [coinId, setCoinId] = useState<number | undefined>(location.state?.assetId);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload only when the coin or the user changes
+  useEffect(() => {
+    if (!asset_label) return;
+    const label = asset_label.toUpperCase();
+    getAllAssetCoins()
+      .then((response) => {
+        const found = (response?.data as { id: number; asset_label: string }[] | undefined)?.find(
+          (coin) => coin.asset_label.toUpperCase() === label
+        );
+        setCoinId(found?.id);
+      })
+      .catch(() => setCoinId(undefined));
+    if (user && location.state?.isInWatchlist === undefined) {
+      getMyWatchList()
+        .then((response) => {
+          setIsInWatchList(Boolean(response?.data.some((item) => item.type === WatchListEnum.Coin && item.title?.toUpperCase() === label)));
+        })
+        .catch(() => undefined);
+    }
+  }, [asset_label, user?.id]);
+
   const handleToggleWatchList = async () => {
-    const coinId = location.state?.assetId || cryptoDetails?.id;
 
     if (!coinId) {
       console.error(`ID kryptomeny nebolo nájdené pre ${asset_label}`);
@@ -86,7 +112,7 @@ export const CryptocurrencyDetails: FC = () => {
 
     try {
       if (previousState) {
-        const response = await removeFromWatchList(coinId);
+        const response = await removeFromWatchList(coinId, WatchListEnum.Coin);
         if (response?.status !== 200) {
           throw new Error("Failed to remove from watchlist");
         }
