@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { aiChatConfig } from "../../env.ts";
 import { getAiChatHistory, streamAiChat } from "../../utils/api/aiChatService.ts";
 import { useUserContext } from "../../utils/providers/providerUser.tsx";
@@ -18,6 +19,7 @@ import { AI_CHAT_DATA_CHANGED_EVENT, type AiChatDataChangedDetail } from "../../
 import type { AiChatMessage } from "../../utils/types/aiChat.ts";
 import { AiChatDraftCard } from "./AiChatDraftCard.tsx";
 import { AiChatMarkdown } from "./AiChatMarkdown.tsx";
+import { getAiChatSuggestions } from "./suggestions.ts";
 import { collectPageContext } from "./pageContext.ts";
 
 /** Konverzace přežije přechod mezi stránkami i reload, ale ne zavření karty. */
@@ -40,6 +42,8 @@ const newId = () => `m${Date.now()}-${messageCounter++}`;
 export const AiChatWidget: FC = () => {
   const { t } = useTranslation();
   const { user } = useUserContext();
+  // Nabízené dotazy se mění podle stránky (kryptoměna, index, portfolio…).
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -369,12 +373,7 @@ export const AiChatWidget: FC = () => {
               <div className="ai-chat__empty">
                 <p className="ai-chat__empty-heading">{t("Try asking for example:")}</p>
                 <div className="ai-chat__suggestions">
-                  {[
-                    t("What am I looking at on this page?"),
-                    t("Which coins does Serious Broker recommend right now?"),
-                    t("How does the 168-hour analysis work?"),
-                    ...(user ? [t("Summarize my portfolio")] : []),
-                  ].map((suggestion) => (
+                  {getAiChatSuggestions(location.pathname, t, user !== undefined).map((suggestion) => (
                     <button
                       key={suggestion}
                       type="button"
