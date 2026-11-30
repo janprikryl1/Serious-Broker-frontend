@@ -1,4 +1,5 @@
 import {FC, useEffect, useState} from "react";
+import { FearGreedCard } from "../../components/fearGreed/FearGreedCard.tsx";
 import {Link, useLocation, useParams} from "react-router-dom";
 import {
   BinanceIndexAssetRecomBestPreviousDetails
@@ -154,6 +155,9 @@ export const CryptocurrencyDetails: FC = () => {
               <WatchlistButton isInWatchList={isInWatchList} onToggle={handleToggleWatchList} size={24} className="-tw-translate-y-[8px]" />
             }
           />
+          <div className="container mt-4">
+            <FearGreedCard coin={asset_label} />
+          </div>
           <div className="container mt-4">
 
             <Box>

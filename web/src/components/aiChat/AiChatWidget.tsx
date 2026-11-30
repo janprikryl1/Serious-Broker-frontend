@@ -15,7 +15,12 @@ import { useLocation } from "react-router-dom";
 import { aiChatConfig } from "../../env.ts";
 import { getAiChatHistory, streamAiChat } from "../../utils/api/aiChatService.ts";
 import { useUserContext } from "../../utils/providers/providerUser.tsx";
-import { AI_CHAT_DATA_CHANGED_EVENT, type AiChatDataChangedDetail } from "../../utils/functions/aiChatDraft.ts";
+import {
+  AI_CHAT_DATA_CHANGED_EVENT,
+  AI_CHAT_OPEN_EVENT,
+  type AiChatDataChangedDetail,
+  type AiChatOpenDetail,
+} from "../../utils/functions/aiChatDraft.ts";
 import type { AiChatMessage } from "../../utils/types/aiChat.ts";
 import { AiChatDraftCard } from "./AiChatDraftCard.tsx";
 import { AiChatMarkdown } from "./AiChatMarkdown.tsx";
@@ -119,6 +124,20 @@ export const AiChatWidget: FC = () => {
     setDragOffset(0);
     setOpen(true);
   }, []);
+
+  // Jiná část webu (např. karta nálady trhu) otevře chat s hotovým dotazem.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const prompt = (event as CustomEvent<AiChatOpenDetail>).detail?.prompt;
+      openChat();
+      if (!prompt) return;
+      setInput(prompt);
+      // Odeslat až po vykreslení panelu s formulářem.
+      setTimeout(() => inputRef.current?.form?.requestSubmit(), 50);
+    };
+    window.addEventListener(AI_CHAT_OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(AI_CHAT_OPEN_EVENT, onOpen);
+  }, [openChat]);
 
   const close = useCallback(() => {
     if (!open || closing) return;

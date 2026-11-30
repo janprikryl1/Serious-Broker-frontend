@@ -175,6 +175,7 @@ export const getAiChatSuggestions = (pathname: string, t: TFunction, signedIn: b
   }
   return [
     t("What am I looking at on this page?"),
+    t("How is the market doing right now?"),
     t("Which coins does Serious Broker recommend right now?"),
     t("How has Bitcoin developed over the last year and month, and what is the latest news?"),
     ...(signedIn ? [t("Summarize my portfolio")] : []),
