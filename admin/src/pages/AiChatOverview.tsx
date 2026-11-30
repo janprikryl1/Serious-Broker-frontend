@@ -216,7 +216,7 @@ const ModelSettings: FC<{ data: AiChatModels }> = ({ data }) => {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <Label htmlFor="ai-chat-model">Model</Label>
           <Select
             value={model}
@@ -225,8 +225,8 @@ const ModelSettings: FC<{ data: AiChatModels }> = ({ data }) => {
               setTest(null)
             }}
           >
-            <SelectTrigger id="ai-chat-model" className="w-full">
-              <SelectValue />
+            <SelectTrigger id="ai-chat-model" className="w-full min-w-0">
+              <SelectValue className="block! min-w-0 truncate" />
             </SelectTrigger>
             <SelectContent>
               {options.map((option) => (
@@ -242,7 +242,7 @@ const ModelSettings: FC<{ data: AiChatModels }> = ({ data }) => {
             {priceLabel(selected?.price ?? null)}
           </p>
         </div>
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <Label htmlFor="ai-chat-effort">Effort</Label>
           <Select
             value={effort}
@@ -251,8 +251,8 @@ const ModelSettings: FC<{ data: AiChatModels }> = ({ data }) => {
               setTest(null)
             }}
           >
-            <SelectTrigger id="ai-chat-effort" className="w-full">
-              <SelectValue />
+            <SelectTrigger id="ai-chat-effort" className="w-full min-w-0">
+              <SelectValue className="block! min-w-0 truncate" />
             </SelectTrigger>
             <SelectContent>
               {EFFORTS.map((option) => (
