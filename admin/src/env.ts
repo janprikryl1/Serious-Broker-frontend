@@ -1,4 +1,4 @@
-export const backendUrl = "https://api.serious.broker/"
+export const backendUrl = "https://api.serious.broker/"//"http://localhost:8000/"
 
 /**
  * Origin veřejného webu (projekt `web`). V produkci jede admin jako subpath

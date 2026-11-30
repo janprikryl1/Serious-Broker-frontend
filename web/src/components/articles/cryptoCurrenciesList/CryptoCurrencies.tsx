@@ -82,7 +82,7 @@ export const CryptoCurrencies: FC = () => {
               }}
               bgColor={"var(--quaternary-color-transparent-50)"}
               onClick={() => navigate(user
-                ? `${routes.graphsRecommendationDetailURL}/${crypto.symbol}`
+                ? `${routes.graphsRecommendationDetailURL}${encodeURIComponent(crypto.symbol)}`
                 : routes.register
               )}
               enableHover={true}

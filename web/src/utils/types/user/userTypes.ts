@@ -29,6 +29,8 @@ export type UserType = {
     created: string;
     newsletter_subscription: boolean;
     receive_messages: boolean;
+    /** Uživatel si v profilu skryl AI asistenta (chybí u starších odpovědí API = zobrazit). */
+    ai_chat_hidden?: boolean;
     verified: boolean;
     language: string;
     has_filled_form: boolean;

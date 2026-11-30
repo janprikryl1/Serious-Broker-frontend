@@ -11,9 +11,10 @@ export const Profile: FC = () => {
     if (user) {
         return (
             <div>
-                <main>
+                {/* <main> je o úroveň výš v MainLayout (Router.tsx); vnořený main by byl nevalidní HTML. */}
+                <div>
                     <Outlet/>
-                </main>
+                </div>
             </div>
         );
     }

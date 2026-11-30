@@ -17,6 +17,10 @@ import {
   ServerCog,
   Activity,
   ShieldCheck,
+  Bot,
+  Gauge,
+  FileText,
+  History,
 } from "lucide-react"
 import type { NavigationEntry, NavRoute } from "@/utils/types/Route.ts"
 
@@ -50,6 +54,9 @@ export const routes = {
   serverInfo: "server_info",
   serverLog: "server_log",
   serverDataValidation: "server_data_validation",
+  aiChat: "ai_chat",
+  aiChatContent: "ai_chat/content",
+  aiChatHistory: "ai_chat/history",
 } as const
 
 /*
@@ -57,6 +64,7 @@ export const routes = {
  * - Uživatelé: Přehled uživatelských dat, Achievementy, Newsletter
  * - Databáze: Nastavení coinů, Binance index, Generická data, Cache, Log
  * - Server: Info o serveru, Error log, Kontrola dat
+ * - AI asistent: Přehled (stav, model), Obsah webu (index stránek), Historie (využití, náklady, konverzace)
  * - Zbytek samostatně: Přehled, Slovník, Dema, Formuláře, Feedback, QR kódy
  */
 export const navigationStructure: NavigationEntry[] = [
@@ -152,6 +160,32 @@ export const navigationStructure: NavigationEntry[] = [
         path: routes.serverDataValidation,
         label: "Kontrola dat",
         icon: ShieldCheck,
+        migrated: true,
+      },
+    ],
+  },
+  {
+    type: "group",
+    id: "ai_chat",
+    label: "AI asistent",
+    icon: Bot,
+    children: [
+      {
+        path: routes.aiChat,
+        label: "Přehled",
+        icon: Gauge,
+        migrated: true,
+      },
+      {
+        path: routes.aiChatContent,
+        label: "Obsah webu",
+        icon: FileText,
+        migrated: true,
+      },
+      {
+        path: routes.aiChatHistory,
+        label: "Historie",
+        icon: History,
         migrated: true,
       },
     ],

@@ -1,25 +1,37 @@
-import { useLayoutEffect, useMemo, useRef, useState, type FC } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FC } from "react"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { toast } from "sonner"
 import {
   AlertTriangle,
   CheckCircle2,
   ChevronDown,
   Clock,
   Database,
+  Loader2,
   Mail,
   MailX,
+  Plus,
   RefreshCw,
+  Save,
+  Send,
+  X,
   XCircle,
 } from "lucide-react"
-import { getDataValidation } from "@/utils/api/serverService.ts"
+import {
+  getDataValidation,
+  saveDataValidationRecipients,
+  testDataValidationEmail,
+} from "@/utils/api/serverService.ts"
 import type {
   DataValidationCheck,
   DataValidationCheckType,
+  DataValidationRecipientsMeta,
   DataValidationResponse,
   DataValidationRun,
 } from "@/utils/types/server.ts"
 import { Button } from "@/components/ui/button.tsx"
 import { Badge } from "@/components/ui/badge.tsx"
+import { Input } from "@/components/ui/input.tsx"
 import { Skeleton } from "@/components/ui/skeleton.tsx"
 import { Tooltip } from "@/components/ui/tooltip.tsx"
 import {
@@ -301,6 +313,216 @@ const CheckMatrix: FC<{ data: DataValidationResponse }> = ({ data }) => {
   )
 }
 
+const RecipientsManagementCard: FC<{
+  recipients: string[]
+  meta?: DataValidationRecipientsMeta
+  onUpdated: () => void
+}> = ({ recipients: initialRecipients, meta, onUpdated }) => {
+  const [recipients, setRecipients] = useState<string[]>(initialRecipients)
+  const [newEmail, setNewEmail] = useState("")
+  const [emailError, setEmailError] = useState<string | null>(null)
+
+  useEffect(() => {
+    setRecipients(initialRecipients)
+  }, [initialRecipients])
+
+  const hasChanges = useMemo(() => {
+    if (recipients.length !== initialRecipients.length) return true
+    const s1 = [...recipients].sort()
+    const s2 = [...initialRecipients].sort()
+    return s1.some((val, idx) => val !== s2[idx])
+  }, [recipients, initialRecipients])
+
+  const saveMutation = useMutation({
+    mutationFn: () => saveDataValidationRecipients(recipients),
+    onSuccess: (res) => {
+      toast.success(res.message || "Příjemci alertů byli uloženi.")
+      onUpdated()
+    },
+    onError: (err: any) => {
+      toast.error(
+        err?.response?.data?.message || "Uložení příjemců se nezdařilo."
+      )
+    },
+  })
+
+  const testEmailMutation = useMutation({
+    mutationFn: (email?: string) => testDataValidationEmail(email),
+    onSuccess: (res) => {
+      toast.success(res.message || "Testovací e-mail byl odeslán.")
+    },
+    onError: (err: any) => {
+      toast.error(
+        err?.response?.data?.message || "Odeslání testovacího e-mailu selhalo."
+      )
+    },
+  })
+
+  const handleAdd = () => {
+    const trimmed = newEmail.trim().toLowerCase()
+    setEmailError(null)
+    if (!trimmed) return
+    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+    if (!isValid) {
+      setEmailError("Zadejte platnou e-mailovou adresu.")
+      return
+    }
+    if (recipients.includes(trimmed)) {
+      setEmailError("Tento e-mail již v seznamu příjemců je.")
+      return
+    }
+    setRecipients([...recipients, trimmed])
+    setNewEmail("")
+  }
+
+  const handleRemove = (emailToRemove: string) => {
+    setRecipients(recipients.filter((email) => email !== emailToRemove))
+  }
+
+  return (
+    <section className="space-y-3 rounded-lg border border-border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Mail className="size-4" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold">Příjemci alertů</h2>
+              <Badge variant="ghost" className="h-5 bg-muted font-mono text-xs">
+                {recipients.length}
+              </Badge>
+              {meta?.source === "database" && (
+                <Badge
+                  variant="ghost"
+                  className="h-5 bg-emerald-500/10 text-emerald-700 text-[11px] dark:bg-emerald-400/10 dark:text-emerald-400"
+                >
+                  Databáze
+                </Badge>
+              )}
+              {meta?.source === "file" && (
+                <Badge
+                  variant="ghost"
+                  className="h-5 bg-muted text-muted-foreground text-[11px]"
+                >
+                  Konfigurační soubor
+                </Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Na tyto adresy se automaticky odešle e-mail, pokud kterákoliv z denních kontrol selže.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => testEmailMutation.mutate(undefined)}
+            disabled={testEmailMutation.isPending || recipients.length === 0}
+            title="Odešle testovací e-mail na všechny příjemce"
+          >
+            {testEmailMutation.isPending ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Send className="size-3.5" />
+            )}
+            Testovací e-mail
+          </Button>
+
+          <Button
+            size="sm"
+            onClick={() => saveMutation.mutate()}
+            disabled={!hasChanges || saveMutation.isPending}
+          >
+            {saveMutation.isPending ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Save className="size-3.5" />
+            )}
+            Uložit změny
+            {hasChanges && (
+              <span className="size-1.5 rounded-full bg-amber-400 animate-pulse" />
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {/* Seznam e-mailů */}
+      <div className="space-y-3 pt-1">
+        {recipients.length === 0 ? (
+          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+            <AlertTriangle className="size-4 shrink-0" />
+            <span>
+              Žádní příjemci nejsou nastaveni. Pokud denní kontrola selže, alert nebude mít komu odejít.
+            </span>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {recipients.map((email) => (
+              <div
+                key={email}
+                className="group flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs"
+              >
+                <span className="font-mono">{email}</span>
+                <button
+                  type="button"
+                  onClick={() => testEmailMutation.mutate(email)}
+                  disabled={testEmailMutation.isPending}
+                  title="Poslat testovací e-mail pouze na tuto adresu"
+                  className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <Send className="size-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRemove(email)}
+                  title="Odebrat příjemce"
+                  className="rounded p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Přidat nového příjemce */}
+        <div className="pt-1">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              handleAdd()
+            }}
+            className="flex max-w-md items-start gap-2"
+          >
+            <div className="flex-1">
+              <Input
+                type="email"
+                placeholder="novy.prijemce@email.cz"
+                value={newEmail}
+                onChange={(e) => {
+                  setNewEmail(e.target.value)
+                  if (emailError) setEmailError(null)
+                }}
+                className={cn("h-8 text-xs", emailError && "border-destructive")}
+              />
+              {emailError && (
+                <p className="mt-1 text-xs text-destructive">{emailError}</p>
+              )}
+            </div>
+            <Button type="submit" size="sm" variant="secondary" className="h-8 text-xs">
+              <Plus className="size-3.5" />
+              Přidat
+            </Button>
+          </form>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export const ServerDataValidation: FC = () => {
   const [days, setDays] = useState(30)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
@@ -495,6 +717,13 @@ export const ServerDataValidation: FC = () => {
           )}
         </div>
       </div>
+
+      {/* Příjemci alertů */}
+      <RecipientsManagementCard
+        recipients={data?.recipients ?? ["brokerserious@gmail.com"]}
+        meta={data?.recipientsMeta}
+        onUpdated={() => void refetch()}
+      />
 
       {/* Matice kontrol v čase */}
       {data && data.runs.length > 0 && (

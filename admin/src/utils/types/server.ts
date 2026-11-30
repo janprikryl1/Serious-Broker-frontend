@@ -208,6 +208,12 @@ export type DataValidationCheckStat = {
   lastFailedAt: string | null
 }
 
+export type DataValidationRecipientsMeta = {
+  recipients: string[]
+  source: "database" | "file" | "default"
+  tableExists: boolean
+}
+
 export type DataValidationResponse = {
   generatedAt: string
   /** false = migrace tabulek z docs/migrations ještě neproběhla. */
@@ -228,6 +234,22 @@ export type DataValidationResponse = {
   checkNames: string[]
   checkStats: DataValidationCheckStat[]
   runs: DataValidationRun[]
+  recipients?: string[]
+  recipientsMeta?: DataValidationRecipientsMeta
+}
+
+export type SaveRecipientsResponse = {
+  status: "success" | "error"
+  message: string
+  recipients: string[]
+  meta?: DataValidationRecipientsMeta
+}
+
+export type TestValidationEmailResponse = {
+  status: "success" | "error"
+  message: string
+  recipients?: string[]
+  sentAt?: string
 }
 
 export type DataValidationParams = {

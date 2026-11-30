@@ -1,13 +1,9 @@
 import { useState, useEffect, type FC } from "react"
 import { Link, useLocation } from "react-router"
-import {
-  ChevronDown,
-  Menu,
-  PanelLeftClose,
-  X,
-} from "lucide-react"
+import { ChevronDown, Menu, PanelLeftClose, X } from "lucide-react"
 import {
   navigationStructure,
+  navRoutes,
   absoluteAdminPath,
 } from "@/utils/constants/routes.ts"
 import type { NavGroup, NavItem } from "@/utils/types/Route.ts"
@@ -32,7 +28,16 @@ const isPathActive = (pathname: string, path: string) => {
   if (path === "") {
     return pathname === "/" || pathname === ""
   }
-  return pathname === `/${path}` || pathname.startsWith(`/${path}/`)
+  if (pathname !== `/${path}` && !pathname.startsWith(`/${path}/`)) {
+    return false
+  }
+  // A more specific item matches (e.g. "ai_chat/content" on its page), so
+  // "ai_chat" (Přehled) is not active at the same time.
+  return !navRoutes.some(
+    (route) =>
+      route.path.startsWith(`${path}/`) &&
+      (pathname === `/${route.path}` || pathname.startsWith(`/${route.path}/`))
+  )
 }
 
 const isNavGroupActive = (pathname: string, group: NavGroup) =>
@@ -46,11 +51,12 @@ export const Sidebar: FC<Props> = ({ isCollapsed, onToggleCollapsed }) => {
   const isGroupActive = (group: NavGroup) =>
     isNavGroupActive(location.pathname, group)
 
-  // Výchozí stav otevření skupin: Uživatelé, Databáze i Server jsou otevřené
+  // Výchozí stav otevření skupin: Uživatelé, Databáze, Server i AI asistent jsou otevřené
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     users: true,
     database: true,
     server: true,
+    ai_chat: true,
   })
 
   // Pokud uživatel naviguje na stránku uvnitř skupiny, skupina se automaticky otevře
@@ -93,7 +99,7 @@ export const Sidebar: FC<Props> = ({ isCollapsed, onToggleCollapsed }) => {
             "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
             isCollapsed && "justify-center p-2",
             active
-              ? "bg-sidebar-primary text-sidebar-primary-foreground font-medium"
+              ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground"
               : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           )}
         >
@@ -112,7 +118,7 @@ export const Sidebar: FC<Props> = ({ isCollapsed, onToggleCollapsed }) => {
           "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
           isCollapsed && "justify-center p-2",
           active
-            ? "bg-sidebar-primary text-sidebar-primary-foreground font-medium"
+            ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground"
             : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         )}
       >
@@ -136,7 +142,7 @@ export const Sidebar: FC<Props> = ({ isCollapsed, onToggleCollapsed }) => {
               className={cn(
                 "flex size-9 items-center justify-center rounded-lg text-sm transition-colors",
                 groupActive
-                  ? "bg-sidebar-primary/20 text-sidebar-primary font-medium"
+                  ? "bg-sidebar-primary/20 font-medium text-sidebar-primary"
                   : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
             >
@@ -177,7 +183,7 @@ export const Sidebar: FC<Props> = ({ isCollapsed, onToggleCollapsed }) => {
           className={cn(
             "flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors",
             groupActive
-              ? "text-sidebar-foreground font-semibold"
+              ? "font-semibold text-sidebar-foreground"
               : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           )}
         >
@@ -210,7 +216,7 @@ export const Sidebar: FC<Props> = ({ isCollapsed, onToggleCollapsed }) => {
                   className={cn(
                     "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
                     active
-                      ? "bg-sidebar-primary text-sidebar-primary-foreground font-medium"
+                      ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground"
                       : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
                 >

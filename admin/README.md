@@ -140,6 +140,23 @@ Oba endpointy vyžadují roli `admin` nebo `manager` a hodnoty z `.env`
 nevracejí — v logu navíc maskují hesla a tokeny, které se do stack trace
 dostanou jako argumenty funkcí.
 
+Skupina **AI asistent** spravuje chat na webu, přístup stejně jako u sekce
+Server (role `admin` nebo `manager`):
+
+| stránka              | cesta             | backend (`ai_chat/admin/`) | poznámka |
+| -------------------- | ----------------- | -------------------------- | -------- |
+| `AiChatOverview.tsx` | `ai_chat`         | `status.php`, `models.php`, `settings.php` | Stav chatu, výběr modelu a effortu (seznam živě z Anthropic API, test před uložením, varování při automatickém návratu na model z `.env`) |
+| `AiChatContent.tsx`  | `ai_chat/content` | `status.php`, `reindex.php` | Index veřejných stránek a jejich přeindexování |
+| `AiChatHistory.tsx`  | `ai_chat/history` | `history.php`, `purge.php` | Dotazy po dnech (graf), odhad nákladů, modely a nástroje, konverzace bez identity návštěvníka, mazání starých konverzací |
+
+Tlačítko **Přeindexovat web** projde veřejné stránky přímo v prohlížeči
+(`utils/functions/crawlPublicPages.ts`). Admin a web jsou na stejné doméně,
+takže stránku otevře ve skrytém iframu, počká na vykreslení SPA, vezme text
+`<main>` a pošle ho do API. Články a slovník se neindexují, asistent je
+čte živě z databáze. Seznam
+stránek dodává backend (`SiteIndexer::CRAWL_PATHS`). V devu to funguje jen
+přes `localhost:5173/admin/` (stejný origin jako web).
+
 ### Vzhled: Light / Dark Mode
 
 V administraci je zabudovaný přepínač motivu (ThemeToggle):
