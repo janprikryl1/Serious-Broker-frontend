@@ -17,6 +17,9 @@ import {TrafficLightFormModal} from "../../../components/trafficLight/TrafficLig
 import {AccordionToggleIcon} from "../../../components/reusable/AccordionToggleIcon.tsx";
 import {showToast} from "../../../components/toast/toastHelper.tsx";
 import Skeleton from "react-loading-skeleton";
+import {useLocation} from "react-router-dom";
+import {readAiChatDraft} from "../../../utils/functions/aiChatDraft.ts";
+import {TrafficLightReference} from "../../../utils/enums/TrafficLight.ts";
 
 const MyTrafficLightsContent: FC = () => {
   const [loading, setLoading] = useState(true);
@@ -67,6 +70,22 @@ const MyTrafficLightsContent: FC = () => {
     reassignColors,
     sortTriggers,
   } = useTrafficLightForm(initialTriggers);
+
+  // Semafor předvyplněný AI asistentem: otevře formulář nového semaforu, uloží ho až uživatel.
+  const location = useLocation();
+  const appliedDraftRef = React.useRef<object | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: apply each draft once, when the page is opened with it
+  useEffect(() => {
+    const draft = readAiChatDraft(location, "traffic_light");
+    if (!draft || appliedDraftRef.current === draft) return;
+    appliedDraftRef.current = draft;
+    setName(draft.name);
+    setType(draft.type);
+    setReference(draft.reference === TrafficLightReference.InitialPrice ? TrafficLightReference.InitialPrice : TrafficLightReference.ATH);
+    reassignColors(sortTriggers(draft.triggers.map((trigger) => ({ ...trigger, id: crypto.randomUUID(), color: "" }))));
+    setShowCreateModal(true);
+    showToast.info(t("The form was pre-filled by the AI assistant. Check it and save it."));
+  }, [location]);
 
   // Sync formTriggers to context when create modal opens
   useEffect(() => {

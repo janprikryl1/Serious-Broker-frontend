@@ -1,6 +1,7 @@
-import React, { FC, useState } from "react";
+import React, { FC, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams, useNavigate } from "react-router-dom";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
+import { readAiChatDraft } from "../../../utils/functions/aiChatDraft.ts";
 import { MyPortfolioProvider, useMyPortfolioContext } from "../../../utils/providers/MyPortfolioProvider.tsx";
 import { TitleHeader } from "../../../components/about/TitleHeader.tsx";
 import { distributeEvenAllocations } from "../../../utils/functions/portfolioAllocations.ts";
@@ -30,11 +31,26 @@ const EditMyPortfolioContent: FC = () => {
   const {
     name,
     setName,
+    setDescription,
     asset,
     setAsset,
     saveChanges,
     isLoading
   } = useMyPortfolioContext();
+
+  // Formulář předvyplněný AI asistentem (jen nové portfolio). Uloží ho až uživatel.
+  const location = useLocation();
+  const appliedDraftRef = useRef<object | null>(null);
+  useEffect(() => {
+    if (id) return;
+    const draft = readAiChatDraft(location, "portfolio");
+    if (!draft || appliedDraftRef.current === draft) return;
+    appliedDraftRef.current = draft;
+    setName(draft.name);
+    setDescription(draft.description);
+    setAsset(draft.assets);
+    showToast.info(t("The form was pre-filled by the AI assistant. Check it and save it."));
+  }, [id, location, setName, setDescription, setAsset, t]);
 
   const [showModal, setShowModal] = useState<boolean>(false);
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);

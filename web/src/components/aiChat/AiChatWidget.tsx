@@ -14,7 +14,9 @@ import { useTranslation } from "react-i18next";
 import { aiChatConfig } from "../../env.ts";
 import { getAiChatHistory, streamAiChat } from "../../utils/api/aiChatService.ts";
 import { useUserContext } from "../../utils/providers/providerUser.tsx";
+import { AI_CHAT_DATA_CHANGED_EVENT, type AiChatDataChangedDetail } from "../../utils/functions/aiChatDraft.ts";
 import type { AiChatMessage } from "../../utils/types/aiChat.ts";
+import { AiChatDraftCard } from "./AiChatDraftCard.tsx";
 import { AiChatMarkdown } from "./AiChatMarkdown.tsx";
 import { collectPageContext } from "./pageContext.ts";
 
@@ -130,6 +132,11 @@ export const AiChatWidget: FC = () => {
     }, 200);
   }, [open, closing]);
 
+  /** Po přechodu na jinou stránku (odkaz, formulář) na mobilu zavři sheet, ať je stránka vidět. */
+  const closeOnMobile = () => {
+    if (window.matchMedia(MOBILE_QUERY).matches) close();
+  };
+
   // Stažení sheetu za hlavičku (úchyt, titulek) dolů. Tlačítka v hlavičce gesto nespouští.
   const onDragStart = (event: PointerEvent<HTMLElement>) => {
     if (closing || !window.matchMedia(MOBILE_QUERY).matches) return;
@@ -201,6 +208,11 @@ export const AiChatWidget: FC = () => {
             updateAssistant(assistantId, (m) => ({ ...m, content: m.content + delta }));
           },
           onTool: (label) => setToolLabel(label),
+          onDraft: (draft) => updateAssistant(assistantId, (m) => ({ ...m, drafts: [...(m.drafts ?? []), draft] })),
+          onAction: (area) => {
+            const detail: AiChatDataChangedDetail = { area };
+            window.dispatchEvent(new CustomEvent(AI_CHAT_DATA_CHANGED_EVENT, { detail }));
+          },
           onDone: () => updateAssistant(assistantId, (m) => ({ ...m, pending: false })),
           onError: (message) =>
             updateAssistant(assistantId, (m) =>
@@ -388,15 +400,14 @@ export const AiChatWidget: FC = () => {
               >
                 <span className="visually-hidden">{message.role === "user" ? t("You") : t("AI assistant")}: </span>
                 {message.role === "assistant" ? (
-                  message.content ? (
-                    <AiChatMarkdown
-                      text={message.content}
-                      onNavigate={() => {
-                        if (window.matchMedia("(max-width: 575.98px)").matches) {
-                          close();
-                        }
-                      }}
-                    />
+                  message.content || message.drafts?.length ? (
+                    <>
+                      {message.content && <AiChatMarkdown text={message.content} onNavigate={closeOnMobile} />}
+                      {message.drafts?.map((draft, index) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: drafts of one message are only ever appended
+                        <AiChatDraftCard key={index} draft={draft} onOpen={closeOnMobile} />
+                      ))}
+                    </>
                   ) : (
                     <span className="ai-chat__typing" role="status" aria-label={t("The assistant is typing")}>
                       <span />

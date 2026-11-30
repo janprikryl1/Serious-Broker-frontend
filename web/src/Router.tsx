@@ -153,6 +153,7 @@ export const Router:FC = () => {
                         <Route path={routes.profile.newInvestmentPlanInvestedAmount} element={<PageLoader><InvestedAmount/></PageLoader>} />
                         <Route path={routes.profile.newInvestmentPlanTrafficLights} element={<PageLoader><TrafficLights/></PageLoader>} />
                         <Route path={routes.profile.editInvestmentPlan} element={<PageLoader><InvestmentPlanProvider><EditInvestmentPlan/></InvestmentPlanProvider></PageLoader>} />
+                        <Route path={routes.profile.newInvestmentPlanFromDraft} element={<PageLoader><EditInvestmentPlan/></PageLoader>} />
                         </Route>
                     <Route path={routes.profile.sessions} element={<PageLoader><ProfileSessions/></PageLoader>} />
                     <Route path={routes.profile.myInvestmentPlans} element={<PageLoader><MyInvestmentPlans/></PageLoader>} />

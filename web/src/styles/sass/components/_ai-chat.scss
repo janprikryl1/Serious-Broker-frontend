@@ -269,6 +269,52 @@
     }
   }
 
+  // Předvyplněný formulář pod odpovědí (portfolio, plán, semafor).
+  &__draft {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ai-chat-accent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ai-chat-accent) 8%, var(--ai-chat-surface));
+
+    p {
+      margin: 0 0 4px;
+    }
+  }
+
+  &__draft-detail {
+    color: var(--ai-chat-muted);
+    font-size: 0.85rem;
+  }
+
+  &__draft-open {
+    display: block;
+    width: 100%;
+    margin: 8px 0 6px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ai-chat-accent);
+    color: var(--primary-color);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(1.08);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ai-chat-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__draft-note {
+    color: var(--ai-chat-muted);
+    font-size: 0.75rem;
+  }
+
   &__status {
     align-self: flex-start;
     margin: 0;
