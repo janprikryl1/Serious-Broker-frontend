@@ -17,6 +17,7 @@ import {
 import {
   getAiChatModels,
   saveAiChatSettings,
+  saveAiChatLimits,
 } from "@/utils/api/aiChatService.ts"
 import { toCzechDateFormat } from "@/utils/functions/dateFunctions.ts"
 import type {
@@ -37,6 +38,7 @@ import {
 import { formatNumber } from "@/utils/functions/aiChatFormat.ts"
 import { StatCard, StatCardSkeleton } from "@/components/StatCard.tsx"
 import { Button } from "@/components/ui/button.tsx"
+import { Input } from "@/components/ui/input.tsx"
 import { Label } from "@/components/ui/label.tsx"
 import {
   Select,
@@ -79,6 +81,54 @@ const TestResult: FC<{ test: AiChatModelTest }> = ({ test }) =>
       </span>
     </p>
   )
+
+const LimitsSettings: FC<{ config: NonNullable<ReturnType<typeof useAiChatStatus>["data"]>["config"] }> = ({ config }) => {
+  const queryClient = useQueryClient()
+  const [values, setValues] = useState({
+    rateLimitPerHour: config.rateLimitPerHour,
+    rateLimitPerDay: config.rateLimitPerDay,
+    maxToolRounds: config.maxToolRounds,
+    retentionDays: config.retentionDays,
+  })
+  useEffect(() => setValues({ rateLimitPerHour: config.rateLimitPerHour, rateLimitPerDay: config.rateLimitPerDay, maxToolRounds: config.maxToolRounds, retentionDays: config.retentionDays }), [config.rateLimitPerHour, config.rateLimitPerDay, config.maxToolRounds, config.retentionDays])
+  const original = { rateLimitPerHour: config.rateLimitPerHour, rateLimitPerDay: config.rateLimitPerDay, maxToolRounds: config.maxToolRounds, retentionDays: config.retentionDays }
+  const changed = Object.keys(original).some((key) => values[key as keyof typeof values] !== original[key as keyof typeof original])
+  const mutation = useMutation({
+    mutationFn: saveAiChatLimits,
+    onSuccess: () => {
+      toast.success("Limity a provoz byly uloženy")
+      void queryClient.invalidateQueries({ queryKey: AI_CHAT_STATUS_KEY })
+    },
+    onError: () => toast.error("Limity se nepodařilo uložit"),
+  })
+  const fields = [
+    { key: "rateLimitPerHour", label: "Zpráv za hodinu / den (na IP i uživatele)", min: 1, max: 10000 },
+    { key: "rateLimitPerDay", label: "", min: 1, max: 100000 },
+    { key: "maxToolRounds", label: "Max. kol nástrojů na jednu odpověď", min: 1, max: 10 },
+    { key: "retentionDays", label: "Uchování konverzací (dní)", min: 1, max: 3650 },
+  ] as const
+  return (
+    <section className="space-y-4 rounded-lg border border-border bg-card p-5">
+      <div>
+        <h2 className="text-lg font-semibold">Limity a provoz</h2>
+        <p className="text-sm text-muted-foreground">Nastavení se ukládá pro chat a má přednost před hodnotami v .env.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {fields.map((field) => (
+          <div key={field.key} className="space-y-2">
+            <Label htmlFor={`ai-chat-${field.key}`}>{field.label || "Zpráv za den (na IP i uživatele)"}</Label>
+            <Input id={`ai-chat-${field.key}`} type="number" min={field.min} max={field.max} step={1} value={values[field.key]} onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value === "" ? 0 : Number(event.target.value) }))} />
+            {field.key === "rateLimitPerHour" && <p className="text-xs text-muted-foreground">Aktuálně {config.rateLimitPerHour} za hodinu / {config.rateLimitPerDay} za den.</p>}
+          </div>
+        ))}
+      </div>
+      <Button size="sm" onClick={() => mutation.mutate(values)} disabled={!changed || mutation.isPending || Object.values(values).some((value) => !Number.isInteger(value) || value < 1)}>
+        {mutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+        Uložit limity
+      </Button>
+    </section>
+  )
+}
 
 /** Výběr modelu a effortu s testem před uložením. */
 const ModelSettings: FC<{ data: AiChatModels }> = ({ data }) => {
@@ -368,27 +418,7 @@ export const AiChatOverview: FC = () => {
       )}
 
       {config && (
-        <section className="rounded-lg border border-border bg-card p-5">
-          <h2 className="text-lg font-semibold">Limity a provoz</h2>
-          <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            <dt className="text-muted-foreground">
-              Zpráv za hodinu / den (na IP i uživatele)
-            </dt>
-            <dd className="font-mono">
-              {config.rateLimitPerHour} / {config.rateLimitPerDay}
-            </dd>
-            <dt className="text-muted-foreground">
-              Max. kol nástrojů na jednu odpověď
-            </dt>
-            <dd className="font-mono">{config.maxToolRounds}</dd>
-            <dt className="text-muted-foreground">Uchování konverzací</dt>
-            <dd className="font-mono">{config.retentionDays} dní</dd>
-          </dl>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Limity se mění v <code>.env</code> API (viz{" "}
-            <code>docs/ai-chat.md</code>).
-          </p>
-        </section>
+        <LimitsSettings config={config} />
       )}
     </div>
   )

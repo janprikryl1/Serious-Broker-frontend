@@ -79,6 +79,7 @@ import { cn } from "@/lib/utils.ts"
 
 const HISTORY_KEY = ["admin", "aiChat", "history"]
 const DAY_OPTIONS = [7, 30, 90, 365]
+const APPROX_USD_TO_CZK = 22.4
 
 /** "2026-11-30" → "30. 11." */
 const shortDay = (day: string) => {
@@ -108,7 +109,7 @@ const DailyTooltip: FC<{
           Bez odpovědi: {formatNumber(day.unanswered)}
         </p>
       )}
-      <p>Odhad nákladů: {formatUsd(day.cost)}</p>
+      <p>Odhad nákladů: {formatUsd(day.cost)} · přibližně {(day.cost * APPROX_USD_TO_CZK).toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč</p>
     </div>
   )
 }
@@ -323,8 +324,8 @@ export const AiChatHistory: FC = () => {
               value={formatUsd(totals.cost)}
               footer={
                 totals.costComplete
-                  ? "podle ceníku modelů"
-                  : "část modelů nemá cenu v ceníku"
+                  ? `Přibližně ${(totals.cost * APPROX_USD_TO_CZK).toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč (kurz 22,4 Kč/USD)`
+                  : `Přibližně ${(totals.cost * APPROX_USD_TO_CZK).toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč; část modelů nemá cenu v ceníku`
               }
               icon={CircleDollarSign}
             />
@@ -431,18 +432,17 @@ export const AiChatHistory: FC = () => {
           </div>
           <div className="rounded-lg border border-border bg-card p-4">
             <h3 className="text-sm font-medium text-muted-foreground">
-              Použité nástroje
+              Dostupné nástroje
             </h3>
             {history.data.tools.length > 0 ? (
-              <ul className="mt-3 space-y-1 text-sm">
+              <ul className="mt-3 space-y-3 text-sm">
                 {history.data.tools.map((tool) => (
-                  <li key={tool.name} className="flex justify-between gap-4">
-                    <span className="truncate font-mono text-xs">
-                      {tool.name}
-                    </span>
-                    <span className="font-mono">
-                      {formatNumber(tool.calls)}
-                    </span>
+                  <li key={tool.name} className="space-y-0.5">
+                    <div className="flex justify-between gap-3">
+                      <span className="wrap-anywhere font-mono text-xs">{tool.name}</span>
+                      <span className="shrink-0 font-mono">{formatNumber(tool.calls)}</span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{tool.description}</p>
                   </li>
                 ))}
               </ul>

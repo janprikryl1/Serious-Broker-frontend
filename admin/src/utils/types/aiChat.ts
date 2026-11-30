@@ -149,7 +149,7 @@ export type AiChatHistory = {
     costComplete: boolean
   }
   models: { model: string; answers: number }[]
-  tools: { name: string; calls: number }[]
+  tools: { name: string; description: string; calls: number }[]
 }
 
 export type AiChatConversationSummary = {

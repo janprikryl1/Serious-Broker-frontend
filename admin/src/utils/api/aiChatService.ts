@@ -69,6 +69,16 @@ export const saveAiChatSettings = async (settings: {
   }
 }
 
+export const saveAiChatLimits = async (limits: {
+  rateLimitPerHour: number
+  rateLimitPerDay: number
+  maxToolRounds: number
+  retentionDays: number
+}): Promise<AiChatSettingsResponse> => {
+  const res = await api.post<AiChatSettingsResponse>("ai_chat/admin/settings.php", { limits })
+  return res.data
+}
+
 export const getAiChatHistory = async (
   days: number
 ): Promise<AiChatHistory> => {
