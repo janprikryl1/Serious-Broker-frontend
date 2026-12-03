@@ -200,22 +200,49 @@ export type AiChatMarketBriefItem = {
   date: string | null
 }
 
+/** Jedna jazyková verze přehledu. */
+export type AiChatMarketBriefTexts = {
+  summary: string
+  positives: AiChatMarketBriefItem[]
+  negatives: AiChatMarketBriefItem[]
+}
+
 /** Denní přehled trhu ke kartě Fear & Greed (ai_chat/cache/market_brief.json). */
 export type AiChatMarketBrief = {
   date: string
   generated_at: string
   model: string
   index: { date: string; value: number; classification: string }
-  brief: {
-    cs: { summary: string; positives: AiChatMarketBriefItem[]; negatives: AiChatMarketBriefItem[] }
-    en: { summary: string; positives: AiChatMarketBriefItem[]; negatives: AiChatMarketBriefItem[] }
+  brief: { cs: AiChatMarketBriefTexts; en: AiChatMarketBriefTexts }
+  usage: {
+    input: number
+    output: number
+    cache_read: number
+    cache_write: number
+    web_searches: number
+    /** Kolik článků z RSS model dostal (přehledy generované s hledáním na webu ho nemají). */
+    news_articles?: number
   }
-  usage: { input: number; output: number; cache_read: number; cache_write: number; web_searches: number }
   cost: number | null
+  /** Vyplněné, když přehled ručně upravil admin. */
+  edited_at?: string
+  edited_by?: number | null
+}
+
+/** RSS zdroj zpráv pro denní přehled. */
+export type AiChatMarketFeed = { name: string; url: string }
+
+/** Výsledek zkušebního stažení zdroje po uložení. */
+export type AiChatMarketFeedCheck = AiChatMarketFeed & {
+  articles: number
+  error: string | null
 }
 
 export type AiChatMarketBriefStatus = {
   available: boolean
   brief: AiChatMarketBrief | null
   lastFailure: { at: number; error: string } | null
+  feeds: AiChatMarketFeed[]
+  feedsCustom: boolean
+  defaultFeeds: AiChatMarketFeed[]
 }
