@@ -8,6 +8,9 @@ import type {
   AiChatHistory,
   AiChatMarketBrief,
   AiChatMarketBriefStatus,
+  AiChatMarketBriefTexts,
+  AiChatMarketFeed,
+  AiChatMarketFeedCheck,
   AiChatModels,
   AiChatSettingsResponse,
   AiChatPurgeResponse,
@@ -116,12 +119,41 @@ export const getAiChatMarketBrief = async (): Promise<AiChatMarketBriefStatus> =
   return res.data
 }
 
-/** Vygeneruje dnešní přehled trhu znovu (hledání na webu trvá desítky sekund). */
+/** Vygeneruje dnešní přehled trhu znovu (model běží zhruba 10–30 s). */
 export const refreshAiChatMarketBrief = async (): Promise<{ brief: AiChatMarketBrief; message: string }> => {
   const res = await api.post<{ brief: AiChatMarketBrief; message: string }>(
     "ai_chat/admin/market_brief.php",
     {},
     { timeout: 150000 }
+  )
+  return res.data
+}
+
+/** Uloží ruční úpravy dnešního přehledu (obě jazykové verze). */
+export const saveAiChatMarketBrief = async (brief: {
+  cs: AiChatMarketBriefTexts
+  en: AiChatMarketBriefTexts
+}): Promise<{ brief: AiChatMarketBrief; message: string }> => {
+  const res = await api.post<{ brief: AiChatMarketBrief; message: string }>(
+    "ai_chat/admin/market_brief.php",
+    { action: "saveBrief", brief }
+  )
+  return res.data
+}
+
+/** Uloží RSS zdroje přehledu (null = výchozí) a vrátí, co který zdroj teď vrací. */
+export const saveAiChatMarketFeeds = async (
+  feeds: AiChatMarketFeed[] | null
+): Promise<{
+  feeds: AiChatMarketFeed[]
+  feedsCustom: boolean
+  check: AiChatMarketFeedCheck[]
+  message: string
+}> => {
+  const res = await api.post(
+    "ai_chat/admin/market_brief.php",
+    { action: "saveFeeds", feeds },
+    { timeout: 60000 }
   )
   return res.data
 }
