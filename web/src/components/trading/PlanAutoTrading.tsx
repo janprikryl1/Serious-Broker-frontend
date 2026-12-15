@@ -99,7 +99,7 @@ export const PlanAutoTrading: FC<Props> = ({ planId, planName, frequency, dayOfP
       )}
       {strategy && <Link to={routes.profile.autoTrading} className="tw-underline">{t("Trades and history")}</Link>}
       {!strategy && !isConnected && (
-        <span className="tw-text-stone-400">{t("You need to connect Revolut X first.")}</span>
+        <Link to={routes.profile.revolutX} className="tw-underline">{t("You need to connect Revolut X first.")}</Link>
       )}
       {showPreview && (
         <TradingPreviewModal

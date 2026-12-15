@@ -1,12 +1,10 @@
 import { FC, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, ButtonColor } from "../reusable/Button.tsx";
 import { showToast } from "../toast/toastHelper.tsx";
 import { TradingBadge } from "./TradingBadge.tsx";
 import { TradingPreviewModal } from "./TradingPreviewModal.tsx";
-import { routes } from "../../utils/constants";
 import { CustomSwal } from "../../utils/functions/customSwal.ts";
 import {
   confirmStrategy,
@@ -54,15 +52,6 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
     });
     if (answer.isConfirmed) await run(() => stopStrategy(strategy.id));
   };
-
-  if (strategies.length === 0) {
-    return (
-      <p className="tw-mb-0 tw-text-stone-300">
-        {t("Nothing is traded automatically yet. Switch on one of your investment plans, or create a strategy below.")}{" "}
-        <Link to={routes.profile.myInvestmentPlans} className="tw-underline">{t("My Investment Plans")}</Link>
-      </p>
-    );
-  }
 
   return (
     <>

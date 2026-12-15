@@ -2,6 +2,7 @@ import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { TitleHeader } from "../../../components/about/TitleHeader.tsx";
 import { SpinnerLoader } from "../../../components/reusable/SpinnerLoader.tsx";
+import { GettingStarted } from "../../../components/trading/GettingStarted.tsx";
 import { NewStrategyForm } from "../../../components/trading/NewStrategyForm.tsx";
 import { StopAllButton } from "../../../components/trading/StopAllButton.tsx";
 import { StrategyList } from "../../../components/trading/StrategyList.tsx";
@@ -26,6 +27,9 @@ export const AutoTrading: FC = () => {
   const { data: settings } = useTradingSettings(isAvailable);
   const { data: strategies, isError: isStrategiesError } = useTradingStrategies(isAvailable);
   const connectionStatus = connection?.connection?.status;
+  const isConnected = connectionStatus === "verified" || connectionStatus === "pending";
+  const hasStrategies = !!strategies?.length;
+  const isNew = connection !== undefined && strategies !== undefined && !connection.connection && !hasStrategies;
 
   return (
     <>
@@ -46,13 +50,18 @@ export const AutoTrading: FC = () => {
               </p>
             </TradingCard>
 
-            <div className="tw-mb-6"><StopAllButton /></div>
+            {!isNew && <div className="tw-mb-6"><StopAllButton /></div>}
             {connection && <TradingServiceState status={status} settings={settings} connection={connection.connection} />}
+            {connection && strategies && (!isConnected || !hasStrategies) && (
+              <GettingStarted connectionStatus={connectionStatus ?? "disconnected"} />
+            )}
 
-            <TradingCard title={t("Strategies")}>
-              {strategies && <StrategyList strategies={strategies} />}
-              {!strategies && (isStrategiesError ? <p className="tw-text-red">{t("Strategies could not be loaded.")}</p> : <SpinnerLoader />)}
-            </TradingCard>
+            {(hasStrategies || !strategies) && (
+              <TradingCard title={t("Strategies")}>
+                {strategies && <StrategyList strategies={strategies} />}
+                {!strategies && (isStrategiesError ? <p className="tw-text-red">{t("Strategies could not be loaded.")}</p> : <SpinnerLoader />)}
+              </TradingCard>
+            )}
 
             {connection && connectionStatus === "verified" && (
               <TradingCard title={t("Balances on Revolut X")}>
@@ -60,15 +69,17 @@ export const AutoTrading: FC = () => {
               </TradingCard>
             )}
 
-            {(connectionStatus === "verified" || connectionStatus === "pending") && (
+            {isConnected && (
               <TradingCard title={t("New strategy")}>
                 <NewStrategyForm />
               </TradingCard>
             )}
 
-            <TradingCard title={t("Trading history")}>
-              <TradingHistoryList strategies={strategies ?? []} />
-            </TradingCard>
+            {!isNew && (
+              <TradingCard title={t("Trading history")}>
+                <TradingHistoryList strategies={strategies ?? []} />
+              </TradingCard>
+            )}
           </>
         )}
       </div>

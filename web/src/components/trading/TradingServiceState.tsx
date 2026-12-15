@@ -56,12 +56,6 @@ export const TradingServiceState: FC<Props> = ({ status, settings, connection })
           <Button onClick={resume} disabled={isSending}>{t("Resume trading")}</Button>
         </TradingNotice>
       )}
-      {(!connection || connection.status === "disconnected") && (
-        <TradingNotice tone="waiting">
-          <span>{t("To trade automatically, connect your Revolut X account first.")}</span>
-          <Button type="link" to={routes.profile.revolutX}>{t("Connect Revolut X")}</Button>
-        </TradingNotice>
-      )}
       {connection?.status === "pending" && (
         <TradingNotice tone="waiting"><span>{t("We are verifying the API key. No trades are made until then.")}</span>{manage}</TradingNotice>
       )}
