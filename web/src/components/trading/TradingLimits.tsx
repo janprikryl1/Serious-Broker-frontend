@@ -39,13 +39,13 @@ export const TradingLimits: FC<{ settings: TradingSettings }> = ({ settings }) =
 
   return (
     <form onSubmit={save}>
-      <div className="tw-mb-4 tw-grid tw-grid-cols-1 tw-gap-4 sm:tw-grid-cols-2">
+      <div className="tw-mb-4 tw-grid tw-grid-cols-1 tw-items-end tw-gap-4 sm:tw-grid-cols-2">
         <div>
-          <Form.Label htmlFor="max-order">{t("The most for one trade (EUR)")}</Form.Label>
+          <Form.Label htmlFor="max-order" className="tw-mb-2">{t("The most for one trade (EUR)")}</Form.Label>
           <input id="max-order" type="number" min={1} max={1000000} step="0.01" inputMode="decimal" className="outline-input tw-w-full" value={maxOrder} onChange={(e) => setMaxOrder(e.target.value)} />
         </div>
         <div>
-          <Form.Label htmlFor="max-daily">{t("The most for one day, purchases and sales together (EUR)")}</Form.Label>
+          <Form.Label htmlFor="max-daily" className="tw-mb-2">{t("The most for one day, purchases and sales together (EUR)")}</Form.Label>
           <input id="max-daily" type="number" min={1} max={1000000} step="0.01" inputMode="decimal" className="outline-input tw-w-full" value={maxDaily} onChange={(e) => setMaxDaily(e.target.value)} />
         </div>
       </div>

@@ -117,7 +117,7 @@ export const ConnectionWizard: FC<Props> = ({ consentVersion, onConnected }) => 
       ) : (
         <form onSubmit={submit} autoComplete="off">
           <Step number={3} title={t("Insert the API key")}>
-            <Form.Label htmlFor="revolut-x-api-key">{t("Copy the API key that Revolut X shows after saving")}</Form.Label>
+            <Form.Label htmlFor="revolut-x-api-key" className="tw-mb-2">{t("Copy the API key that Revolut X shows after saving")}</Form.Label>
             <input
               id="revolut-x-api-key"
               type="password"

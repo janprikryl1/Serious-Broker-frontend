@@ -17,7 +17,7 @@ import {
   resumeStrategy,
   stopStrategy,
 } from "../../utils/api/tradingService.ts";
-import { TRADING_QUERY_KEY } from "../../utils/hooks/queries/useTrading.ts";
+import { TRADING_QUERY_KEY, useIsTradingRunning } from "../../utils/hooks/queries/useTrading.ts";
 import { errorText, reasonText, scheduleText, strategyLook } from "../../utils/trading/texts.ts";
 import { formatDateTime, formatEur, formatPercent } from "../../utils/trading/format.ts";
 import type { TradingStrategy } from "../../utils/types/trading.ts";
@@ -30,6 +30,7 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const queryClient = useQueryClient();
+  const isRunning = useIsTradingRunning();
   const [activating, setActivating] = useState<TradingStrategy | null>(null);
 
   const run = async (action: () => Promise<unknown>) => {
@@ -70,7 +71,7 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
           <li key={strategy.id} className="tw-rounded-xl tw-border tw-border-solid tw-border-stone-600 tw-p-4">
             <div className="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-gap-3">
               <strong className="tw-text-base sm:tw-text-lg">{strategy.name}</strong>
-              <TradingBadge {...strategyLook(strategy.status)} />
+              <TradingBadge {...strategyLook(strategy.status, isRunning)} />
               {strategy.status !== "active" && strategy.status_reason && (
                 <span className="tw-text-stone-300">{reasonText(t, strategy.status_reason)}</span>
               )}
@@ -78,7 +79,7 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
             <dl className="tw-mb-3 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-1 [&_dd]:tw-mb-0 [&_dt]:tw-font-normal [&_dt]:tw-text-stone-400">
               <dt>{t("Amount")}</dt>
               <dd>{formatEur(strategy.amount_eur, language)}, {scheduleText(t, strategy)}</dd>
-              {strategy.next_slot_utc && (
+              {isRunning && strategy.next_slot_utc && (
                 <>
                   <dt>{t("Next time")}</dt>
                   <dd>{formatDateTime(strategy.next_slot_utc, language)}</dd>

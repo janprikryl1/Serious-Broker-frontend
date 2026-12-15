@@ -69,7 +69,7 @@ const countsText = (counts: Record<string, number>, labels: Record<string, strin
 
 const workerValue = (control: TradingAdmin["control"]) => {
   if (!control.worker_alive) return "Neběží"
-  return control.worker_mode === "live" ? "Běží naostro" : "Běží nanečisto"
+  return control.worker_mode === "live" ? "Naostro" : "Nanečisto"
 }
 
 const ConfigurationNotices: FC<{ data: TradingAdmin }> = ({ data: { configuration, control } }) => (

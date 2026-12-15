@@ -655,6 +655,7 @@
     "We are verifying the API key. No trades are made until then.": "We are verifying the API key. No trades are made until then.",
     "We are cancelling open orders and then we delete the API key.": "We are cancelling open orders and then we delete the API key.",
     "The terms of use have changed. New trades are stopped until you accept them.": "The terms of use have changed. New trades are stopped until you accept them.",
+    "Waiting": "Waiting",
     "Trading is running.": "Trading is running.",
     "Verified on": "Verified on",
     "Trial version.": "Trial version.",

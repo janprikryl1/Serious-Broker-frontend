@@ -107,7 +107,7 @@ export const NewStrategyForm: FC = () => {
     <>
       <form onSubmit={submit} className="tw-flex tw-flex-col tw-gap-5">
         <div>
-          <Form.Label htmlFor="strategy-coin">{t("Coins and their shares")}</Form.Label>
+          <Form.Label htmlFor="strategy-coin" className="tw-mb-2">{t("Coins and their shares")}</Form.Label>
           {coins.map((coin) => (
             <div key={coin.asset_label} className="tw-mb-2 tw-flex tw-items-center tw-gap-3">
               <strong className="tw-w-20 tw-shrink-0">{coin.asset_label}</strong>
@@ -134,7 +134,7 @@ export const NewStrategyForm: FC = () => {
           ))}
           <Form.Select
             id="strategy-coin"
-            className="select-box-outline tw-w-full sm:tw-w-auto"
+            className="select-box-outline tw-w-full sm:tw-w-56"
             value=""
             disabled={!pairs}
             onChange={(e) => setCoins((prev) => spreadEvenly([...prev, { asset_label: e.target.value, percent: "" }]))}
@@ -155,7 +155,7 @@ export const NewStrategyForm: FC = () => {
 
         <div className="tw-grid tw-grid-cols-1 tw-gap-5 sm:tw-grid-cols-2">
           <div>
-            <Form.Label htmlFor="strategy-amount">{t("Amount for each purchase (EUR)")}</Form.Label>
+            <Form.Label htmlFor="strategy-amount" className="tw-mb-2">{t("Amount for each purchase (EUR)")}</Form.Label>
             <input
               id="strategy-amount"
               type="number"
@@ -169,7 +169,7 @@ export const NewStrategyForm: FC = () => {
             />
           </div>
           <div>
-            <Form.Label htmlFor="strategy-frequency">{t("How often")}</Form.Label>
+            <Form.Label htmlFor="strategy-frequency" className="tw-mb-2">{t("How often")}</Form.Label>
             <Form.Select
               id="strategy-frequency"
               className="select-box-outline tw-w-full"
@@ -185,7 +185,7 @@ export const NewStrategyForm: FC = () => {
           </div>
           {needsDay && (
             <div>
-              <Form.Label htmlFor="strategy-day">{t("Day")}</Form.Label>
+              <Form.Label htmlFor="strategy-day" className="tw-mb-2">{t("Day")}</Form.Label>
               <Form.Select id="strategy-day" className="select-box-outline tw-w-full" value={day} onChange={(e) => change({ day: e.target.value })}>
                 <option value="">{t("Choose")}</option>
                 {frequency === "week"
@@ -196,7 +196,7 @@ export const NewStrategyForm: FC = () => {
           )}
           {isPeriodic && (
             <div>
-              <Form.Label htmlFor="strategy-hour">{t("Hour (Prague time)")}</Form.Label>
+              <Form.Label htmlFor="strategy-hour" className="tw-mb-2">{t("Hour (Prague time)")}</Form.Label>
               <Form.Select id="strategy-hour" className="select-box-outline tw-w-full" value={hour} onChange={(e) => change({ hour: e.target.value })}>
                 <option value="">{t("Choose")}</option>
                 {HOURS.map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
@@ -208,14 +208,14 @@ export const NewStrategyForm: FC = () => {
         {isPeriodic && (
           <div className="tw-grid tw-grid-cols-1 tw-gap-5 sm:tw-grid-cols-2">
             <div>
-              <Form.Label htmlFor="strategy-buy-light">{t("Buy traffic light (optional)")}</Form.Label>
+              <Form.Label htmlFor="strategy-buy-light" className="tw-mb-2">{t("Buy traffic light (optional)")}</Form.Label>
               <Form.Select id="strategy-buy-light" className="select-box-outline tw-w-full" value={buyLight} onChange={(e) => change({ buyLight: e.target.value })}>
                 <option value="">{t("No traffic light")}</option>
                 {lights.filter((light) => light.type === "buy").map((light) => <option key={light.id} value={light.id}>{light.name}</option>)}
               </Form.Select>
             </div>
             <div>
-              <Form.Label htmlFor="strategy-sell-light">{t("Sell traffic light (optional)")}</Form.Label>
+              <Form.Label htmlFor="strategy-sell-light" className="tw-mb-2">{t("Sell traffic light (optional)")}</Form.Label>
               <Form.Select id="strategy-sell-light" className="select-box-outline tw-w-full" value={sellLight} onChange={(e) => change({ sellLight: e.target.value })}>
                 <option value="">{t("No traffic light")}</option>
                 {lights.filter((light) => light.type === "sell").map((light) => <option key={light.id} value={light.id}>{light.name}</option>)}
@@ -240,7 +240,7 @@ export const NewStrategyForm: FC = () => {
         )}
 
         <div>
-          <Form.Label htmlFor="strategy-name">{t("Name (optional)")}</Form.Label>
+          <Form.Label htmlFor="strategy-name" className="tw-mb-2">{t("Name (optional)")}</Form.Label>
           <input id="strategy-name" type="text" maxLength={255} className="outline-input tw-w-full" value={name} onChange={(e) => change({ name: e.target.value })} />
         </div>
 

@@ -15,6 +15,7 @@ import {
 } from "../../utils/api/tradingService.ts";
 import {
   TRADING_QUERY_KEY,
+  useIsTradingRunning,
   useTradingConnection,
   useTradingStatus,
   useTradingStrategies,
@@ -42,6 +43,7 @@ export const PlanAutoTrading: FC<Props> = ({ planId, planName, frequency, dayOfP
   const isAvailable = !!useTradingStatus().data;
   const { data: connectionData } = useTradingConnection(isAvailable);
   const { data: strategies } = useTradingStrategies(isAvailable);
+  const isRunning = useIsTradingRunning();
   const [showPreview, setShowPreview] = useState(false);
 
   if (!isAvailable || !connectionData || !strategies) return null;
@@ -91,7 +93,7 @@ export const PlanAutoTrading: FC<Props> = ({ planId, planName, frequency, dayOfP
         onChange={handleChange}
         className="tw-mb-0"
       />
-      {strategy && <TradingBadge {...strategyLook(strategy.status)} />}
+      {strategy && <TradingBadge {...strategyLook(strategy.status, isRunning)} />}
       {strategy && strategy.status !== "active" && strategy.status_reason && (
         <span className="tw-text-stone-300">{reasonText(t, strategy.status_reason)}</span>
       )}

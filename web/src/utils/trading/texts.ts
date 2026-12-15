@@ -166,7 +166,9 @@ const STRATEGY_STATES: Record<TradingStrategy["status"], StateLook> = {
   stopped: { label: "Stopped", tone: "neutral" },
 };
 
-export const strategyLook = (status: TradingStrategy["status"]): StateLook => STRATEGY_STATES[status];
+/** An active strategy waits while trading as a whole does not run. */
+export const strategyLook = (status: TradingStrategy["status"], isRunning: boolean): StateLook =>
+  status === "active" && !isRunning ? { label: "Waiting", tone: "waiting" } : STRATEGY_STATES[status];
 
 const CONNECTION_STATES: Record<TradingConnectionStatus, StateLook> = {
   pending: { label: "Verifying", tone: "waiting" },

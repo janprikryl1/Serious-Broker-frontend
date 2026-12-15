@@ -54,6 +54,18 @@ export const useTradingSettings = (enabled: boolean) => useQuery({
   enabled,
 });
 
+/** Whether new trades are made for this user right now. */
+export const useIsTradingRunning = () => {
+  const { data: status } = useTradingStatus();
+  const { data: connection } = useTradingConnection(!!status);
+  const { data: settings } = useTradingSettings(!!status);
+  return !!status?.enabled
+    && status.worker_alive
+    && settings?.paused === false
+    && connection?.connection?.status === "verified"
+    && connection.connection.consent_version === status.consent_version;
+};
+
 export const useTradingPairs = (enabled: boolean) => useQuery({
   queryKey: [...TRADING_QUERY_KEY, "pairs"],
   queryFn: getTradingPairs,

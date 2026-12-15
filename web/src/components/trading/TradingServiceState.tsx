@@ -7,7 +7,7 @@ import { showToast } from "../toast/toastHelper.tsx";
 import { TradingNotice } from "./TradingNotice.tsx";
 import { getTradingError, saveTradingSettings } from "../../utils/api/tradingService.ts";
 import { routes } from "../../utils/constants";
-import { TRADING_QUERY_KEY } from "../../utils/hooks/queries/useTrading.ts";
+import { TRADING_QUERY_KEY, useIsTradingRunning } from "../../utils/hooks/queries/useTrading.ts";
 import { connectionReasonText, errorText } from "../../utils/trading/texts.ts";
 import type { TradingConnection, TradingControlStatus, TradingSettings } from "../../utils/types/trading.ts";
 
@@ -21,6 +21,7 @@ type Props = {
 export const TradingServiceState: FC<Props> = ({ status, settings, connection }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const isRunning = useIsTradingRunning();
   const [isSending, setIsSending] = useState(false);
 
   const resume = async () => {
@@ -73,7 +74,7 @@ export const TradingServiceState: FC<Props> = ({ status, settings, connection })
       {isConnected && !isConsentCurrent && (
         <TradingNotice tone="bad"><span>{t("The terms of use have changed. New trades are stopped until you accept them.")}</span>{manage}</TradingNotice>
       )}
-      {status.enabled && status.worker_alive && settings && !settings.paused && isConnected && isConsentCurrent && (
+      {isRunning && (
         <TradingNotice tone="good"><span>{t("Trading is running.")}</span>{manage}</TradingNotice>
       )}
     </>

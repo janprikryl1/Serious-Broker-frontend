@@ -57,6 +57,8 @@ export const TradingPreviewModal: FC<Props> = ({ onClose, onDone, title, schedul
     }
   };
 
+  // A plan in another currency cannot be traded, so amounts in EUR would mean nothing.
+  const isEur = preview?.currency === "EUR";
   const isOnce = schedule.frequency === "once";
 
   return (
@@ -78,13 +80,17 @@ export const TradingPreviewModal: FC<Props> = ({ onClose, onDone, title, schedul
                   <dd className="tw-mb-0">{formatDateTime(preview.next_slot_utc, language)} ({t("Prague time")})</dd>
                 </>
               )}
-              <dt className="tw-font-normal tw-text-stone-400">{t("Will be traded")}</dt>
-              <dd className="tw-mb-0">
-                {t("{{used}} of {{total}}", {
-                  used: formatEur(preview.used_amount_eur, language),
-                  total: preview.currency === "EUR" ? formatEur(preview.amount_eur, language) : `${preview.amount_eur} ${preview.currency}`,
-                })}
-              </dd>
+              {isEur && (
+                <>
+                  <dt className="tw-font-normal tw-text-stone-400">{t("Will be traded")}</dt>
+                  <dd className="tw-mb-0">
+                    {t("{{used}} of {{total}}", {
+                      used: formatEur(preview.used_amount_eur, language),
+                      total: formatEur(preview.amount_eur, language),
+                    })}
+                  </dd>
+                </>
+              )}
             </dl>
 
             <ul className="tw-m-0 tw-mb-4 tw-list-none tw-p-0">
@@ -94,7 +100,7 @@ export const TradingPreviewModal: FC<Props> = ({ onClose, onDone, title, schedul
                     <strong>{coin.asset_label}</strong> {formatPercent(coin.allocation, language)}
                   </span>
                   {coin.tradable ? (
-                    <span>{formatEur(coin.amount_eur, language)}</span>
+                    isEur && <span>{formatEur(coin.amount_eur, language)}</span>
                   ) : (
                     <span className="tw-text-red">
                       {t("Will not be traded")}: {reasonText(t, coin.reason)}
@@ -111,7 +117,7 @@ export const TradingPreviewModal: FC<Props> = ({ onClose, onDone, title, schedul
             {preview.problems.map((problem) => (
               <p key={problem} className="tw-mb-2 tw-text-red">{problemText(t, problem)}</p>
             ))}
-            {preview.warnings.map((warning) => (
+            {isEur && preview.warnings.map((warning) => (
               <p key={warning} className="tw-mb-2 tw-text-secondary">
                 {problemText(t, warning)} ({formatEur(warning === "above_order_limit" ? preview.max_order_eur : preview.max_daily_eur, language)})
               </p>

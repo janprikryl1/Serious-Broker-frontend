@@ -1804,6 +1804,7 @@
     "We are verifying the API key. No trades are made until then.": "Ověřujeme API klíč. Do té doby se neobchoduje.",
     "We are cancelling open orders and then we delete the API key.": "Rušíme otevřené pokyny a pak smažeme API klíč.",
     "The terms of use have changed. New trades are stopped until you accept them.": "Podmínky použití se změnily. Nové obchody stojí, dokud je nepotvrdíte.",
+    "Waiting": "Čeká",
     "Trading is running.": "Obchodování běží.",
     "Verified on": "Ověřeno",
     "Trial version.": "Zkušební verze.",
