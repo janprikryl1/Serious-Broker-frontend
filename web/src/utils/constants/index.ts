@@ -81,7 +81,10 @@ export const routes = {
         myInvestmentPlans: "/profile/my_investment_plans",
         myTrafficLights: "/profile/my_traffic_lights",
         dashboard: "/profile/dashboard",
+        autoTrading: "/profile/auto_trading",
+        revolutX: "/profile/revolut_x",
     },
+    tradingTerms: "/trading_terms",
     verifyAccount: "/verify_account/:user_id/:token",
     forgottenPassword: "/forgotten_password",
     recoverPassword: "/reset_password/:user_id/:secret_key_1/:secret_key_2",
@@ -231,6 +234,7 @@ export const registeredUserNavbarURLs: NavbarURLs = {
             portfolios: { title: "My Portfolios", link: routes.profile.myPortfolio, icon: createElement(IoFileTrayOutline) },
             investmentPlans: { title: "My Investment Plans", link: routes.profile.myInvestmentPlans, icon: createElement(AiOutlineFundProjectionScreen), },
             marketTrafficLights: { title: "My Market Traffic Lights", link: routes.profile.myTrafficLights, icon: createElement(FaTrafficLight) },
+            autoTrading: { title: "Automatic trading", link: routes.profile.autoTrading, icon: createElement(TbRepeat) },
             watchlist: { title: "Watchlist", link: routes.profile.myWatchList, icon: createElement(FaRegBookmark) },
         }
     },

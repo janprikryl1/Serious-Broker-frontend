@@ -2,7 +2,8 @@ import { FC } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useUserContext } from "../../utils/providers/providerUser.tsx";
-import { notRegisteredUserNavbarURLs, registeredUserNavbarURLs } from "../../utils/constants";
+import { notRegisteredUserNavbarURLs } from "../../utils/constants";
+import { useRegisteredNavbarURLs } from "../../utils/hooks/useRegisteredNavbarURLs.ts";
 import { NavDropdown } from "react-bootstrap";
 import {useRequireAuthModal} from "../../utils/hooks/useRequireAuthModal.ts";
 
@@ -11,6 +12,7 @@ export const NavbarDesktopMenu: FC = () => {
     const { user } = useUserContext();
     const location = useLocation();
     const { promptRegistration } = useRequireAuthModal();
+    const registeredUserNavbarURLs = useRegisteredNavbarURLs();
 
     const isActive = (path: string) => location.pathname.startsWith(path);
 

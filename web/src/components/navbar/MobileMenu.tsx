@@ -2,7 +2,8 @@ import {FC, useState} from "react";
 import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {useUserContext} from "../../utils/providers/providerUser.tsx";
-import {notRegisteredUserNavbarURLs, registeredUserNavbarURLs} from "../../utils/constants";
+import {notRegisteredUserNavbarURLs} from "../../utils/constants";
+import {useRegisteredNavbarURLs} from "../../utils/hooks/useRegisteredNavbarURLs.ts";
 import {AccordionToggleIcon} from "../reusable/AccordionToggleIcon.tsx";
 import {SignUpIcon} from "./headerIcons/SignUpIcon.tsx";
 import {SignInIcon} from "./headerIcons/SignInIcon.tsx";
@@ -23,6 +24,7 @@ export const MobileMenu: FC<Props> = ({ toggleMobileMenu, isOpen }) => {
   const isTablet = useMediaQuery("(max-width: 1457px)");
   const {promptRegistration} = useRequireAuthModal();
 
+  const registeredUserNavbarURLs = useRegisteredNavbarURLs();
   const menuLinks = user ? registeredUserNavbarURLs : notRegisteredUserNavbarURLs;
   const isActive = (path: string) => location.pathname.startsWith(path);
 
