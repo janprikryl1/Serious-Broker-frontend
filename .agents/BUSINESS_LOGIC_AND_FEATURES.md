@@ -55,6 +55,7 @@ Vícekrokový proces tvorby plánu (řízený přes `InvestmentPlanProvider.tsx`
 - Každé zapnutí jde přes souhrn (`TradingPreviewModal.tsx`), který řekne, co se bude a nebude obchodovat a kdy poprvé.
 - Prodává jen prodejní semafor, a to nejvýš to, co daná strategie sama nakoupila.
 - Web ani PHP burzu nevolají, obchoduje worker na Raspberry Pi. Když backend vrátí 503, funkce se na webu vůbec neukáže.
+- Administrace `/admin/trading` má hlavní vypínač a tabulky: kdo má obchodování nastavené a jak, strategie a obchody všech uživatelů. Vidí ji role `admin` a `manager`, klíče ani zůstatky neukazuje.
 - Souhlas je vázaný na verzi podmínek: `TRADING_TERMS_VERSION` v `utils/constants/tradingTerms.ts` musí odpovídat `auto_trade_control.consent_version` v databázi.
 
 ---

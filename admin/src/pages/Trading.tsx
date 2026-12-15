@@ -31,24 +31,11 @@ import {
   TableRow,
 } from "@/components/ui/table.tsx"
 import { cn } from "@/lib/utils.ts"
+import { CONNECTIONS, formatEur, lookOf, STRATEGIES, type TradingLook } from "@/utils/functions/tradingTexts.ts"
+import { TradingUsers } from "@/components/trading/TradingUsers.tsx"
+import { TradingOrders } from "@/components/trading/TradingOrders.tsx"
 
 const TRADING_KEY = ["admin", "trading"]
-
-const CONNECTIONS: Record<string, string> = {
-  verified: "propojeno",
-  pending: "ověřuje se",
-  error: "chyba",
-  disconnecting: "odpojuje se",
-  disconnected: "odpojeno",
-}
-
-const STRATEGIES: Record<string, string> = {
-  active: "aktivní",
-  paused: "pozastaveno",
-  needs_confirmation: "čeká na potvrzení",
-  finished: "dokončeno",
-  stopped: "zastaveno",
-}
 
 const EVENTS: Record<string, string> = {
   order_failed: "Pokyn neprošel",
@@ -59,12 +46,9 @@ const EVENTS: Record<string, string> = {
   worker_error: "Chyba workeru",
 }
 
-const formatEur = (value: number) =>
-  value.toLocaleString("cs-CZ", { style: "currency", currency: "EUR" })
-
-const countsText = (counts: Record<string, number>, labels: Record<string, string>) =>
+const countsText = (counts: Record<string, number>, looks: Record<string, TradingLook>) =>
   Object.entries(counts)
-    .map(([status, count]) => `${labels[status] ?? status}: ${count}`)
+    .map(([status, count]) => `${lookOf(looks, status).label}: ${count}`)
     .join(", ") || "žádné"
 
 const workerValue = (control: TradingAdmin["control"]) => {
@@ -72,11 +56,23 @@ const workerValue = (control: TradingAdmin["control"]) => {
   return control.worker_mode === "live" ? "Naostro" : "Nanečisto"
 }
 
-const ConfigurationNotices: FC<{ data: TradingAdmin }> = ({ data: { configuration, control } }) => (
+const ConfigurationNotices: FC<{ data: TradingAdmin }> = ({ data: { configuration, control, tradable_pairs } }) => (
   <>
-    {!control.worker_alive && (
+    {!control.worker_alive &&
+      (control.worker_heartbeat_at_utc ? (
+        <Notice tone="error">
+          Worker se neozývá déle než 2 minuty. Nové obchody se neprovádějí a otevřené pokyny nemá kdo zrušit.
+        </Notice>
+      ) : (
+        <Notice>
+          Worker ještě neběžel naostro. Zkouška nanečisto (TRADING_MODE=dry_run) se tady neukazuje a neověřuje API
+          klíče, obojí dělá až TRADING_MODE=live. Dokud je hlavní vypínač vypnutý, neobchoduje ani tehdy.
+        </Notice>
+      ))}
+    {tradable_pairs === 0 && (
       <Notice tone="error">
-        Worker se neozývá déle než 2 minuty. Nové obchody se neprovádějí a otevřené pokyny nemá kdo zrušit.
+        Seznam mincí je prázdný, nikdo teď nemůže zapnout strategii. Naplní ho worker naostro nebo příkaz
+        scripts/sync_pairs.py --yes.
       </Notice>
     )}
     {!configuration.sodium_available && (
@@ -238,7 +234,8 @@ const LastErrors: FC<{ errors: TradingAdmin["errors"] }> = ({ errors }) => (
 )
 
 export const Trading: FC = () => {
-  const { data, error, isPending, isFetching, refetch } = useQuery({
+  const queryClient = useQueryClient()
+  const { data, error, isPending, isFetching } = useQuery({
     queryKey: TRADING_KEY,
     queryFn: getTradingAdmin,
     refetchInterval: 30_000,
@@ -253,7 +250,7 @@ export const Trading: FC = () => {
           <h1 className="text-2xl font-semibold">Automatické obchodování</h1>
           <p className="text-sm text-muted-foreground">Revolut X, zkušební verze se skutečnými pokyny</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
+        <Button variant="outline" size="sm" onClick={() => void queryClient.invalidateQueries({ queryKey: TRADING_KEY })} disabled={isFetching}>
           <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
           Obnovit
         </Button>
@@ -303,6 +300,8 @@ export const Trading: FC = () => {
       {data && (
         <>
           <MasterSwitch data={data} />
+          <TradingUsers />
+          <TradingOrders />
           <DailyVolume days={data.days} />
           <LastErrors errors={data.errors} />
         </>
