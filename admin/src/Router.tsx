@@ -119,6 +119,9 @@ const AiChatMarketBrief = lazy(() =>
     default: m.AiChatMarketBrief,
   }))
 )
+const Trading = lazy(() =>
+  import("@/pages/Trading.tsx").then((m) => ({ default: m.Trading }))
+)
 const ServerDataValidation = lazy(() =>
   import("@/pages/ServerDataValidation.tsx").then((m) => ({
     default: m.ServerDataValidation,
@@ -328,6 +331,14 @@ export const Router: FC = () => {
           element={
             <Suspense fallback={<PageLoader />}>
               <ServerDataValidation />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.trading}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <Trading />
             </Suspense>
           }
         />

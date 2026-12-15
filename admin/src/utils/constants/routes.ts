@@ -22,6 +22,7 @@ import {
   FileText,
   History,
   Newspaper,
+  ArrowLeftRight,
 } from "lucide-react"
 import type { NavigationEntry, NavRoute } from "@/utils/types/Route.ts"
 
@@ -59,6 +60,7 @@ export const routes = {
   aiChatContent: "ai_chat/content",
   aiChatHistory: "ai_chat/history",
   aiChatMarketBrief: "ai_chat/market_brief",
+  trading: "trading",
 } as const
 
 /*
@@ -67,7 +69,7 @@ export const routes = {
  * - Databáze: Nastavení coinů, Binance index, Generická data, Cache, Log
  * - Server: Info o serveru, Error log, Kontrola dat
  * - AI asistent: Přehled (stav, model), Obsah webu (index stránek), Historie (využití, náklady, konverzace)
- * - Zbytek samostatně: Přehled, Slovník, Dema, Formuláře, Feedback, QR kódy
+ * - Zbytek samostatně: Přehled, Automatické obchodování, Slovník, Dema, Formuláře, Feedback, QR kódy
  */
 export const navigationStructure: NavigationEntry[] = [
   {
@@ -197,6 +199,12 @@ export const navigationStructure: NavigationEntry[] = [
         migrated: true,
       },
     ],
+  },
+  {
+    path: routes.trading,
+    label: "Automatické obchodování",
+    icon: ArrowLeftRight,
+    migrated: true,
   },
   {
     path: routes.glossary,
