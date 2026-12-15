@@ -97,6 +97,8 @@ Chráněná sekce s vnořeným layoutem:
 - `/profile/my_watch_list` — Sledované kryptoměny
 - `/profile/my_investment_plans` — Seznam investičních plánů
 - `/profile/my_traffic_lights` — Osobní semafory
+- `/profile/auto_trading` — Automatické obchodování (strategie, historie, „Zastavit vše“)
+- `/profile/revolut_x` — Propojení účtu Revolut X a limity
 - **Tvorba investičního plánu** (obalená v `InvestmentPlanProvider`):
   - `/profile/new_investment_plan_intro`
   - `/profile/new_investment_plan_name`

@@ -45,10 +45,17 @@ Vícekrokový proces tvorby plánu (řízený přes `InvestmentPlanProvider.tsx`
    - Vlastní portfolio (uživatelem vybrané mince a váhy).
    - Binance Index (předpřipravený diverzifikovaný koš).
 3. **Pravidelná investice (Recurring Investment)**:
-   - Frekvence: Denní, Týdenní (výběr dne v týdnu), Měsíční (výběr dne v měsíci).
-   - Čas nákupu (hodina v UTC).
+   - Frekvence: Denní, Týdenní (výběr dne v týdnu, 1 = pondělí), Měsíční (výběr dne v měsíci).
+   - Čas nákupu (hodina v pražském čase, Europe/Prague).
 4. **Investovaná částka**: Výše vkladu v EUR/USD/CZK.
 5. **Přiřazení semaforů**: Volitelné napojení na nákupní a prodejní signály semaforu.
+
+### Automatické obchodování přes Revolut X (zkušební verze)
+- Plán se přepínačem „Obchodovat automaticky“ napojí na účet uživatele na Revolut X. Druhá cesta je jednoduchý formulář na `/profile/auto_trading`. **Pokyny jsou skutečné.**
+- Každé zapnutí jde přes souhrn (`TradingPreviewModal.tsx`), který řekne, co se bude a nebude obchodovat a kdy poprvé.
+- Prodává jen prodejní semafor, a to nejvýš to, co daná strategie sama nakoupila.
+- Web ani PHP burzu nevolají, obchoduje worker na Raspberry Pi. Když backend vrátí 503, funkce se na webu vůbec neukáže.
+- Souhlas je vázaný na verzi podmínek: `TRADING_TERMS_VERSION` v `utils/constants/tradingTerms.ts` musí odpovídat `auto_trade_control.consent_version` v databázi.
 
 ---
 

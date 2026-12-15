@@ -44,7 +44,7 @@ export const TradingServiceState: FC<Props> = ({ status, settings, connection })
     <>
       {!status.enabled && (
         <TradingNotice tone="bad">
-          <span>{t("Trading is switched off by the operator, no new trades are made.")} {status.disabled_reason}</span>
+          <span>{t("Trading is switched off by the operator, no new trades are made.")} {status.disabled_reason !== "not_launched" && status.disabled_reason}</span>
         </TradingNotice>
       )}
       {!status.worker_alive && (

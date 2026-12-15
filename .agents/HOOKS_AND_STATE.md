@@ -18,6 +18,7 @@ Vždy před psaním nové logiky ověř, zda již neexistuje odpovídající hoo
 | `useEarningIn.ts` | Výpočet odhadovaného výnosu v různých časových horizontech a měnách. |
 | `useGetDemoCoinmarketcupTop10.ts` | Získání tržních dat pro Top 10 mincí používaných v demo ukázkách. |
 | `useHandleSetPathOfImage.ts` | Pomocná logika pro práci s relativními a absolutními cestami k nahraným obrázkům. |
+| `queries/useTrading.ts` | Dotazy automatického obchodování; `data === null` u stavu znamená, že funkce není dostupná. |
 | `useInfiniteScroll.ts` | Detekce doscrollu na konec seznamu pro plynulé načítání další stránky. |
 | `useLastGraphComponentData.ts` | Načtení a transformace nejnovějších cenových bodů pro mini grafy v přehledech. |
 | `useListFilesModal.ts` | Správa stavu a výběru souborů v modálním okně správce médií. |

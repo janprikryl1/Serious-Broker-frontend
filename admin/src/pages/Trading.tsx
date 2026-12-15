@@ -117,7 +117,7 @@ const MasterSwitch: FC<{ data: TradingAdmin }> = ({ data }) => {
         <p className="text-sm text-muted-foreground">
           Platí pro všechny uživatele. Po vypnutí worker do 30 sekund zruší otevřené pokyny a nezakládá nové.
         </p>
-        {!enabled && disabled_reason && (
+        {!enabled && disabled_reason && disabled_reason !== "not_launched" && (
           <p className="mt-2 text-sm">Důvod, který vidí uživatelé: {disabled_reason}</p>
         )}
       </div>
