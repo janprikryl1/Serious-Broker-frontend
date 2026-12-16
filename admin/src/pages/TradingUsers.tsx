@@ -594,7 +594,7 @@ const StrategyItem: FC<{ userId: number; strategy: TradingStrategy; onInvalidate
             )}
             {frequency !== "once" && (
               <div className="space-y-1.5">
-                <Label htmlFor={`strat-hour-${strategy.id}`}>Hodina (Praha)</Label>
+                <Label htmlFor={`strat-hour-${strategy.id}`}>Hodina (Europe/Prague)</Label>
                 <Input
                   id={`strat-hour-${strategy.id}`}
                   type="number"
