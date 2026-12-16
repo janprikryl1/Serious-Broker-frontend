@@ -1,5 +1,5 @@
 import { FC, useState } from "react";
-import { Modal } from "react-bootstrap";
+import { Form, Modal } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, ButtonColor } from "../reusable/Button.tsx";
@@ -7,9 +7,9 @@ import { SpinnerLoader } from "../reusable/SpinnerLoader.tsx";
 import { showToast } from "../toast/toastHelper.tsx";
 import { getTradingError } from "../../utils/api/tradingService.ts";
 import { TRADING_QUERY_KEY } from "../../utils/hooks/queries/useTrading.ts";
-import { errorText, problemText, reasonText, scheduleText } from "../../utils/trading/texts.ts";
+import { ORDER_MODES, errorText, problemText, reasonText, scheduleText } from "../../utils/trading/texts.ts";
 import { formatDateTime, formatEur, formatPercent } from "../../utils/trading/format.ts";
-import type { TradingPreview, TradingStrategy } from "../../utils/types/trading.ts";
+import type { TradingOrderMode, TradingPreview, TradingStrategy } from "../../utils/types/trading.ts";
 
 type Props = {
   onClose: () => void;
@@ -18,17 +18,29 @@ type Props = {
   schedule: Pick<TradingStrategy, "frequency" | "day_of_period" | "hour">;
   hasSellLight: boolean;
   loadPreview: () => Promise<TradingPreview>;
+  /** What is chosen when the modal opens: the strategy's current mode, or the default for a new one. */
+  orderMode?: TradingOrderMode;
   /** Switches trading on for exactly the composition shown here. */
-  activate: (compositionHash: string) => Promise<unknown>;
+  activate: (compositionHash: string, orderMode: TradingOrderMode) => Promise<unknown>;
 };
 
 /** What will and will not be traded. Every way of switching trading on goes through here. */
-export const TradingPreviewModal: FC<Props> = ({ onClose, onDone, title, schedule, hasSellLight, loadPreview, activate }) => {
+export const TradingPreviewModal: FC<Props> = ({
+  onClose,
+  onDone,
+  title,
+  schedule,
+  hasSellLight,
+  loadPreview,
+  orderMode: initialOrderMode = "maker_taker",
+  activate,
+}) => {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const queryClient = useQueryClient();
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [orderMode, setOrderMode] = useState<TradingOrderMode>(initialOrderMode);
 
   // Mounted anew for every opening and never cached: the summary must be current.
   const { data: preview, error, isFetching, refetch } = useQuery({
@@ -44,7 +56,7 @@ export const TradingPreviewModal: FC<Props> = ({ onClose, onDone, title, schedul
     setIsSending(true);
     setSendError(null);
     try {
-      await activate(preview.composition_hash);
+      await activate(preview.composition_hash, orderMode);
       showToast.success(schedule.frequency === "once" ? t("The purchase will start within a minute.") : t("Automatic trading is on."));
       onDone();
     } catch (e) {
@@ -92,6 +104,27 @@ export const TradingPreviewModal: FC<Props> = ({ onClose, onDone, title, schedul
                 </>
               )}
             </dl>
+
+            <fieldset className="tw-mb-4">
+              <legend className="tw-mb-2 tw-text-sm tw-text-stone-400 sm:tw-text-base">{t("Orders")}</legend>
+              {ORDER_MODES.map((mode) => (
+                <Form.Check
+                  key={mode.value}
+                  type="radio"
+                  id={`order-mode-${mode.value}`}
+                  name="order-mode"
+                  className="tw-mb-2"
+                  checked={orderMode === mode.value}
+                  onChange={() => setOrderMode(mode.value)}
+                  label={(
+                    <>
+                      <strong>{t(mode.label)}</strong>
+                      <span className="tw-block tw-text-stone-300">{t(mode.description)}</span>
+                    </>
+                  )}
+                />
+              ))}
+            </fieldset>
 
             <ul className="tw-m-0 tw-mb-4 tw-list-none tw-p-0">
               {preview.coins.map((coin) => (

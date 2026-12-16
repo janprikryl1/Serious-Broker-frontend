@@ -21,7 +21,7 @@ import {
   useTradingStrategies,
 } from "../../utils/hooks/queries/useTrading.ts";
 import { errorText, reasonText, strategyLook } from "../../utils/trading/texts.ts";
-import type { TradingFrequency } from "../../utils/types/trading.ts";
+import type { TradingFrequency, TradingOrderMode } from "../../utils/types/trading.ts";
 import { showToast } from "../toast/toastHelper.tsx";
 import { TradingBadge } from "./TradingBadge.tsx";
 import { TradingPreviewModal } from "./TradingPreviewModal.tsx";
@@ -77,10 +77,10 @@ export const PlanAutoTrading: FC<Props> = ({ planId, planName, frequency, dayOfP
     else setShowPreview(true);
   };
 
-  const activate = (compositionHash: string) => {
-    if (strategy?.status === "needs_confirmation") return confirmStrategy(strategy.id, compositionHash);
-    if (strategy?.status === "paused") return resumeStrategy(strategy.id);
-    return createStrategyFromPlan(planId, compositionHash);
+  const activate = (compositionHash: string, orderMode: TradingOrderMode) => {
+    if (strategy?.status === "needs_confirmation") return confirmStrategy(strategy.id, compositionHash, orderMode);
+    if (strategy?.status === "paused") return resumeStrategy(strategy.id, orderMode);
+    return createStrategyFromPlan(planId, compositionHash, orderMode);
   };
 
   return (
@@ -107,6 +107,7 @@ export const PlanAutoTrading: FC<Props> = ({ planId, planName, frequency, dayOfP
           schedule={{ frequency: frequency as TradingFrequency, day_of_period: dayOfPeriod, hour }}
           hasSellLight={hasSellLight}
           loadPreview={() => previewPlan(planId)}
+          orderMode={strategy?.order_mode}
           activate={activate}
           onClose={() => setShowPreview(false)}
           onDone={() => setShowPreview(false)}

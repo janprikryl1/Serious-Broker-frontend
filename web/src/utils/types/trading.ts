@@ -89,6 +89,9 @@ export type TradingFormStrategy = {
   sell_traffic_light_id: number | null;
 };
 
+/** maker_taker: the rest is bought for a fee; maker_only: never a fee, the rest may stay unbought. */
+export type TradingOrderMode = "maker_taker" | "maker_only";
+
 export type TradingStrategyStatus = "active" | "paused" | "needs_confirmation" | "finished" | "stopped";
 
 export type TradingStrategy = {
@@ -102,6 +105,7 @@ export type TradingStrategy = {
   hour: number | null;
   buy_traffic_light_id: number | null;
   sell_traffic_light_id: number | null;
+  order_mode: TradingOrderMode;
   status: TradingStrategyStatus;
   status_reason: string | null;
   next_slot_utc: string | null;

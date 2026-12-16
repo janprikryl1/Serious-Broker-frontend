@@ -6,6 +6,7 @@ import type {
   TradingErrorResponse,
   TradingFormStrategy,
   TradingHistory,
+  TradingOrderMode,
   TradingPair,
   TradingPreview,
   TradingSettings,
@@ -77,28 +78,33 @@ export const previewForm = async (strategy: TradingFormStrategy) =>
 export const getTradingStrategies = async () =>
   (await api.get<TradingStrategy[]>("trading/strategies.php")).data;
 
-export const createStrategyFromPlan = async (planId: number, compositionHash: string) =>
+export const createStrategyFromPlan = async (planId: number, compositionHash: string, orderMode: TradingOrderMode) =>
   (await api.post("trading/strategies.php", {
     action: "create",
     investment_plan_id: planId,
     composition_hash: compositionHash,
+    order_mode: orderMode,
   })).data;
 
-export const createStrategyFromForm = async (strategy: TradingFormStrategy, compositionHash: string) =>
+export const createStrategyFromForm = async (strategy: TradingFormStrategy, compositionHash: string, orderMode: TradingOrderMode) =>
   (await api.post("trading/strategies.php", {
     ...strategy,
     action: "create",
     composition_hash: compositionHash,
+    order_mode: orderMode,
   })).data;
 
-export const confirmStrategy = async (id: number, compositionHash: string) =>
-  (await api.post("trading/strategies.php", { action: "confirm", id, composition_hash: compositionHash })).data;
+export const confirmStrategy = async (id: number, compositionHash: string, orderMode: TradingOrderMode) =>
+  (await api.post("trading/strategies.php", { action: "confirm", id, composition_hash: compositionHash, order_mode: orderMode })).data;
 
 export const pauseStrategy = async (id: number) =>
   (await api.post("trading/strategies.php", { action: "pause", id })).data;
 
-export const resumeStrategy = async (id: number) =>
-  (await api.post("trading/strategies.php", { action: "resume", id })).data;
+export const resumeStrategy = async (id: number, orderMode: TradingOrderMode) =>
+  (await api.post("trading/strategies.php", { action: "resume", id, order_mode: orderMode })).data;
+
+export const setOrderMode = async (id: number, orderMode: TradingOrderMode) =>
+  (await api.post("trading/strategies.php", { action: "order_mode", id, order_mode: orderMode })).data;
 
 export const stopStrategy = async (id: number) =>
   (await api.delete("trading/strategies.php", { params: { id } })).data;
