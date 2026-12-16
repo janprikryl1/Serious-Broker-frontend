@@ -83,9 +83,7 @@ const ConfigurationNotices: FC<{ data: TradingAdmin }> = ({ data: { configuratio
     {!configuration.web_enabled && (
       <Notice>Funkce je na webu skrytá (TRADING_ENABLED v .env). Běžící strategie to nezastaví, k tomu slouží vypínač níže.</Notice>
     )}
-    {configuration.pilot_only && (
-      <Notice>Funkci vidí jen uživatelé z TRADING_PILOT_USER_IDS.</Notice>
-    )}
+    <Notice>Přístup k automatickému obchodování se spravuje v sekci „Pilotní přístup“.</Notice>
   </>
 )
 

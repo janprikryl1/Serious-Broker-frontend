@@ -10,7 +10,6 @@ export type TradingAdmin = {
   }
   configuration: {
     web_enabled: boolean
-    pilot_only: boolean
     sodium_available: boolean
     signing_key_set: boolean
     seal_key_set: boolean
