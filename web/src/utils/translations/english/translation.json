@@ -782,6 +782,7 @@
     "Monthly on day {{day}} at {{time}}": "Monthly on day {{day}} at {{time}}",
     "Traffic light": "Traffic light",
     "Planned {{planned}}, ordered {{ordered}}": "Planned {{planned}}, ordered {{ordered}}",
+    "The amount is too small to meet the exchange minimum after rounding": "The amount is too small to meet the exchange minimum after rounding",
     "Unknown reason": "Unknown reason",
     "The connection does not work. Please insert the API key again.": "The connection does not work. Please insert the API key again."
 }

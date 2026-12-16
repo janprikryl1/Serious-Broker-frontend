@@ -1931,6 +1931,7 @@
     "Monthly on day {{day}} at {{time}}": "Každý měsíc, {{day}}. den v {{time}}",
     "Traffic light": "Semafor",
     "Planned {{planned}}, ordered {{ordered}}": "V plánu {{planned}}, objednáno {{ordered}}",
+    "The amount is too small to meet the exchange minimum after rounding": "Částka je po zaokrouhlení příliš nízká pro minimum burzy",
     "Unknown reason": "Neznámý důvod",
     "The connection does not work. Please insert the API key again.": "Propojení nefunguje. Vložte prosím API klíč znovu."
 }
