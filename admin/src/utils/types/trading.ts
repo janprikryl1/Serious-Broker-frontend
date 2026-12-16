@@ -85,6 +85,18 @@ export type TradingUser = {
   strategies: TradingStrategy[]
 }
 
+export type TradingFeatureAccess = {
+  mode: "off" | "selected" | "all"
+  users: {
+    user_id: number
+    firstname: string | null
+    surname: string | null
+    nickname: string | null
+    email: string | null
+    enabled: boolean
+  }[]
+}
+
 export type TradingLightRule = {
   action: "normally" | "more" | "less" | "dont"
   action_pct: number | string

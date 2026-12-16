@@ -24,3 +24,8 @@ export const updateUser = async (user: UserType) => {
   const response = await api.post("user/admin_update.php", user)
   return response.data
 }
+
+export const deleteUser = async (user: Pick<UserType, "id" | "email">) => {
+  const response = await api.post("user/admin_delete.php", user)
+  return response.data
+}
