@@ -1,4 +1,4 @@
-import type { FC } from "react"
+import { useState, type FC } from "react"
 import { toCzechDateFormat } from "@/utils/functions/dateFunctions.ts"
 import {
   coinsText,
@@ -14,8 +14,11 @@ import type { TradingUser } from "@/utils/types/trading.ts"
 import { Notice } from "@/components/aiChat/AiChatShared.tsx"
 import { StateCell } from "@/components/trading/StateCell.tsx"
 import { TradingHeader } from "@/components/trading/TradingHeader.tsx"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx"
 import { Skeleton } from "@/components/ui/skeleton.tsx"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table.tsx"
+
+const EVERYBODY = "all"
 
 const StrategyTable: FC<{ users: TradingUser[] }> = ({ users }) => (
   <Table>
@@ -66,7 +69,9 @@ const StrategyTable: FC<{ users: TradingUser[] }> = ({ users }) => (
 
 /** What each user has set up to be traded. */
 export const TradingStrategies: FC = () => {
+  const [userId, setUserId] = useState<number | null>(null)
   const { data: users, isError, isPending } = useTradingUsers()
+  const visibleUsers = users ? (userId === null ? users : users.filter((user) => user.user_id === userId)) : []
 
   return (
     <div className="space-y-6">
@@ -74,12 +79,33 @@ export const TradingStrategies: FC = () => {
       {isPending && <Skeleton className="h-24 w-full" />}
       {isError && <Notice tone="error">Strategie se nepodařilo načíst.</Notice>}
       {users && (
-        <section className="rounded-lg border border-border bg-card p-5">
-          {users.some((user) => user.strategies.length > 0) ? (
-            <StrategyTable users={users} />
+        <section className="space-y-3 rounded-lg border border-border bg-card p-5">
+          {users.length > 0 && (
+            <Select
+              value={userId === null ? EVERYBODY : String(userId)}
+              onValueChange={(value) => setUserId(value === EVERYBODY ? null : Number(value))}
+            >
+              <SelectTrigger aria-label="Uživatel" className="w-56">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={EVERYBODY}>Všichni uživatelé</SelectItem>
+                {users.map((user) => (
+                  <SelectItem key={user.user_id} value={String(user.user_id)}>
+                    {userName(user.nickname, user.user_id)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {visibleUsers.some((user) => user.strategies.length > 0) ? (
+            <StrategyTable users={visibleUsers} />
           ) : (
             <p className="text-sm text-muted-foreground">
-              Zatím žádné. Uživatel ji vytvoří na webu zapnutím plánu nebo jednoduchým formulářem.
+              {userId === null
+                ? "Zatím žádné. Uživatel ji vytvoří na webu zapnutím plánu nebo jednoduchým formulářem."
+                : "Vybraný uživatel zatím nemá žádné strategie."}
             </p>
           )}
         </section>

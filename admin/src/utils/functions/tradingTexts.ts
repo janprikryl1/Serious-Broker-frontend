@@ -68,6 +68,7 @@ const REASONS: Record<string, string> = {
   consent_outdated: "uživatel nepotvrdil nové podmínky",
   strategy_changed: "strategie čeká na potvrzení změny",
   user: "zastavil uživatel",
+  admin: "zastavil administrátor",
   plan_deleted: "investiční plán byl smazán",
   account_deleted: "účet byl smazán",
   currency_not_eur: "plán není v EUR",

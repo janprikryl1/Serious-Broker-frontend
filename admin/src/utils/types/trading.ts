@@ -38,6 +38,7 @@ export type TradingStrategy = {
   id: number
   name: string
   source: "plan" | "simple"
+  investment_plan_id?: number | null
   amount_eur: number
   frequency: "once" | "day" | "week" | "month" | null
   day_of_period: number | null
@@ -45,12 +46,19 @@ export type TradingStrategy = {
   status: string
   status_reason: string | null
   next_slot_utc: string | null
-  coins: { asset_label: string; allocation: number }[]
+  activated_at_utc?: string | null
+  coins: { asset_label: string; allocation: number; initial_price_eur?: number | null }[]
   bought_eur: number
   sold_eur: number
   trades: number
   buy_light_name: string | null
   sell_light_name: string | null
+}
+
+export type TradingBalance = {
+  asset: string
+  available: number
+  total: number
 }
 
 export type TradingUser = {
@@ -61,6 +69,9 @@ export type TradingUser = {
     status_reason: string | null
     created_at_utc: string
     verified_at_utc: string | null
+    api_key_last4?: string | null
+    consent_version?: string | null
+    consent_at_utc?: string | null
   } | null
   settings: {
     paused: boolean
@@ -69,6 +80,8 @@ export type TradingUser = {
     max_order_eur: number
     max_daily_eur: number
   } | null
+  balances?: TradingBalance[]
+  balances_updated_at_utc?: string | null
   strategies: TradingStrategy[]
 }
 
