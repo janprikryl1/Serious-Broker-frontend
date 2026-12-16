@@ -24,6 +24,9 @@ import { TrafficLightType } from "../../../utils/types/trafficLight/TrafficLight
 import { DayEnum } from "../../../utils/enums/DayEnum.ts";
 import { InvestmentFrequency } from "./RecurringInvestment.tsx";
 import {TrafficLightsSection} from "../../../components/trafficLight/TrafficLightsSection.tsx";
+import {SavedPlanAutoTrading} from "../../../components/trading/SavedPlanAutoTrading.tsx";
+import {TRADING_QUERY_KEY} from "../../../utils/hooks/queries/useTrading.ts";
+import {queryClient} from "../../../utils/queryClient.ts";
 import {TitleHeader} from "../../../components/about/TitleHeader.tsx";
 import {SelectPortfolioModal} from "../../../components/profile/investmentPlan/SelectPortfolioModal.tsx";
 
@@ -186,6 +189,7 @@ export const EditInvestmentPlan = () => {
 
   const handleSave = async () => {
     await saveChanges();
+    await queryClient.invalidateQueries({ queryKey: TRADING_QUERY_KEY });
   };
 
   return (
@@ -194,6 +198,7 @@ export const EditInvestmentPlan = () => {
       <div className="container">
 
         <div className="tw-mt-6 tw-flex tw-flex-col tw-gap-8">
+          {id && <SavedPlanAutoTrading planId={Number(id)} />}
           <div className="tw-grid tw-grid-cols-1 xl:tw-grid-cols-2 tw-gap-6">
             <div className="tw-flex tw-flex-col tw-gap-3">
               <div className="gray-2-color-text tw-text-xs sm:tw-text-sm">{t("Name")}</div>

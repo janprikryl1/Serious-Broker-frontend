@@ -58,6 +58,7 @@ Všechny API funkce jsou organizovány v samostatných souborech podle domény:
 | `bitcoinCalculatorService.ts`| Kalkulačka ziskovosti a DCA pro Bitcoin. |
 | `assetGraphPreviewService.ts`| Náhledy grafů aktiv na domovské stránce a v přehledu. |
 | `investmentPlanService.ts` | Vytváření, editace a načítání investičních plánů uživatele. |
+| `tradingService.ts` | Automatické obchodování (`trading/*`): propojení Revolut X, strategie, souhrn, historie, zastavení. |
 | `myPortfolioService.ts` | Správa portfolií, evidence transakcí, statistiky a vývoj hodnoty. |
 | `watchListService.ts` | Sledované kryptoměny uživatele (přidání, odebrání, seznam). |
 | `trafficLightsService.ts` | Semafory – indikátory tržního sentimentu (nákupní/prodejní signály). |

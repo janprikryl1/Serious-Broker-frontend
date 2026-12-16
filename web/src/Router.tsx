@@ -5,6 +5,7 @@ import {PageLoader} from "./components/reusable/PageLoader.tsx";
 // Header, footer a UnverifiedHeaderInfo se renderují na každé stránce v MainLayout,
 // takže zůstávají staticky v entry chunku — lazy by u nich způsobilo jen bliknutí.
 import {UnverifiedHeaderInfo} from "./components/navbar/UnverifiedHeaderInfo.tsx";
+import {TradingTrialBanner} from "./components/trading/TradingTrialBanner.tsx";
 import {Header} from "./components/navbar/Header.tsx";
 import {Footer} from "./components/navbar/Footer.tsx";
 const Index = lazy(() => import("./pages/Index.tsx").then(module => ({ default: module.Index })));
@@ -39,6 +40,9 @@ const ProfileAchievements = lazy(() => import("./pages/profile/settings/ProfileA
 const ProfileMembership = lazy(() => import("./pages/profile/settings/ProfileMembership.tsx").then(module => ({ default: module.ProfileMembership })));
 const ProfileEdit = lazy(() => import("./pages/profile/ProfileEdit.tsx").then(module => ({ default: module.ProfileEdit })));
 const ProfileSessions = lazy(() => import("./pages/profile/settings/ProfileSessions.tsx").then(module => ({ default: module.ProfileSessions })));
+const AutoTrading = lazy(() => import("./pages/profile/trading/AutoTrading.tsx").then(module => ({ default: module.AutoTrading })));
+const RevolutXConnection = lazy(() => import("./pages/profile/trading/RevolutXConnection.tsx").then(module => ({ default: module.RevolutXConnection })));
+const TradingTerms = lazy(() => import("./pages/information/TradingTerms.tsx").then(module => ({ default: module.TradingTerms })));
 const MyWatchList = lazy(() => import("./pages/profile/custom/MyWatchList.tsx").then(module => ({ default: module.MyWatchList })));
 
 // const Overview = lazy(() => import("./pages/Overview.tsx").then(module => ({ default: module.Overview })));
@@ -79,6 +83,7 @@ const MainLayout: FC = () => {
     return (
         <>
             <UnverifiedHeaderInfo />
+            <TradingTrialBanner />
             <Header />
             {/* <main> ohraničuje obsah stránky - AI asistent z něj bere kontext aktuální stránky (aiChatConfig.contentSelector). */}
             <main id="main-content">
@@ -158,6 +163,8 @@ export const Router:FC = () => {
                     <Route path={routes.profile.sessions} element={<PageLoader><ProfileSessions/></PageLoader>} />
                     <Route path={routes.profile.myInvestmentPlans} element={<PageLoader><MyInvestmentPlans/></PageLoader>} />
                     <Route path={routes.profile.myTrafficLights} element={<PageLoader><MyTrafficLights/></PageLoader>} />
+                    <Route path={routes.profile.autoTrading} element={<PageLoader><AutoTrading/></PageLoader>} />
+                    <Route path={routes.profile.revolutX} element={<PageLoader><RevolutXConnection/></PageLoader>} />
                     <Route path={routes.profile.myWatchList} element={<PageLoader><MyWatchList/></PageLoader>} />
                 </Route>
                 {/* Panely `admin` (/admin/*) a `editor` (/editor/*) jsou kompletně zmigrované do vlastních projektů (port 5174 a 5175). */}
@@ -167,6 +174,7 @@ export const Router:FC = () => {
                 {/*</Route>*/}
                 <Route path={routes.cooperationInfo} element={<PageLoader><CooperationInfo /></PageLoader>} />
                 <Route path={routes.gdprInfo} element={<PageLoader><GdprInfo /></PageLoader>} />
+                <Route path={routes.tradingTerms} element={<PageLoader><TradingTerms /></PageLoader>} />
                 <Route path={routes.cookiesInfo} element={<PageLoader><CookiesInfo /></PageLoader>} />
                 {/*<Route path={routes.aboutLogin} element={<PageLoader><WhyLogin /></PageLoader>} />*/}
                 <Route path="welcome" element={<PageLoader><Welcome /></PageLoader>} />

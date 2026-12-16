@@ -24,6 +24,7 @@ import {ColorType, createChart, IChartApi, ISeriesApi} from "lightweight-charts"
 import {transparentChartTheme} from "../../../utils/options/chartThemes.ts";
 import {CHART_COLORS} from "../../../utils/constants/customColors.ts";
 import {InfoIconTooltip} from "../../../components/reusable/InfoIconTooltip.tsx";
+import {PlanAutoTrading} from "../../../components/trading/PlanAutoTrading.tsx";
 import {useMediaQuery} from "@mui/material";
 import Skeleton from "react-loading-skeleton";
 
@@ -881,6 +882,19 @@ export const MyInvestmentPlans: FC = () => {
                           </div>
                         ))}
                       </div>
+
+                      {planId !== null && (
+                        <div className="mb-4">
+                          <PlanAutoTrading
+                            planId={planId}
+                            planName={plan.name}
+                            frequency={plan.frequency}
+                            dayOfPeriod={plan.day_of_period}
+                            hour={plan.investment_hour}
+                            hasSellLight={!!plan.sell_traffic_light_id}
+                          />
+                        </div>
+                      )}
 
                       {/* Expandable Section with Show more/less button */}
                       <div>

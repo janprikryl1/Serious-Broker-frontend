@@ -92,6 +92,7 @@ Tento dokument mapuje strukturu a zodpovědnost jednotlivých stránek a kompone
 | `graphs/` | `BTFDTuningParameters.tsx`, `LightweightChartWrapper.tsx`, `AssetGraphPreview.tsx`, `KlineCandleStickChart.tsx`. |
 | `trafficLight/` | `TrafficLightsComponent.tsx`, `TrafficLightIndicator.tsx`, `TrafficLightCard.tsx`. |
 | `investmentPlan/` | `InvestmentPlanStepper.tsx`, `PlanSummaryCard.tsx`, `DCAFrequencyPicker.tsx`. |
+| `trading/` | `TradingPreviewModal.tsx`, `ConnectionWizard.tsx`, `NewStrategyForm.tsx`, `StrategyList.tsx`, `PlanAutoTrading.tsx`, `StopAllButton.tsx`, `TradingTrialBanner.tsx`. |
 | `article/` & `articles/` | `ArticleCard.tsx`, `ArticleDetails.tsx`, `CommentForm.tsx`, `Comments.tsx`, `SidebarSearch.tsx`. |
 | `achievment/` | `AchievementAnimation.tsx`, `AchievmentAnimatedPath.tsx`, `AchievementBadge.tsx`. |
 | `formQuestions/` | `UserFormFillModal.tsx`, `QuestionStep.tsx`, `FormRating.tsx`. |

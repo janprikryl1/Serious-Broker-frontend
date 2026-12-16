@@ -5,6 +5,7 @@ import {LocationData} from "../../components/profile/userDetails/LocationData.ts
 import {FirmData} from "../../components/profile/userDetails/FirmData.tsx";
 import {NewsletterEdit} from "../../components/profile/userDetails/NewsletterEdit.tsx";
 import {AiAssistantEdit} from "../../components/profile/userDetails/AiAssistantEdit.tsx";
+import {RevolutXEdit} from "../../components/trading/RevolutXEdit.tsx";
 import {CreatedLastEdited} from "../../components/profile/userDetails/CreatedLastEdited.tsx";
 import {UploadChangesButton} from "../../components/profile/userDetails/UploadChangesButton.tsx";
 
@@ -26,6 +27,7 @@ export const ProfileEdit:FC = () => {
                                     <FirmData/>
                                     <NewsletterEdit/>
                                     <AiAssistantEdit/>
+                                    <RevolutXEdit/>
                                     <CreatedLastEdited/>
                                     <UploadChangesButton/>
                                 </div>

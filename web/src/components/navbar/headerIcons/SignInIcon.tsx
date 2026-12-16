@@ -3,20 +3,23 @@ import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {Dropdown} from "react-bootstrap";
 import {useUserContext} from "../../../utils/providers/providerUser.tsx";
+import {useTradingStatus} from "../../../utils/hooks/queries/useTrading.ts";
 import {adminURLS, editorURLS, internalToolsURLS, routes} from "../../../utils/constants";
 import {UserRole} from "../../../utils/types/user/userTypes.ts";
 import {Button} from "../../reusable/Button.tsx";
-import {RiAdminLine, RiIdCardLine, RiLogoutBoxRLine, RiToolsLine, RiUserFollowLine} from "react-icons/ri";
+import {RiAdminLine, RiIdCardLine, RiLink, RiLogoutBoxRLine, RiToolsLine, RiUserFollowLine} from "react-icons/ri";
 import { FaRegCircleUser } from "react-icons/fa6";
 import { CircleUser } from "lucide-react";
 import {FaTrophy} from "react-icons/fa";
 import {FaHistory} from "react-icons/fa";
 import {FiEdit3} from "react-icons/fi";
+import {TbRepeat} from "react-icons/tb";
 import {useMediaQuery} from "@mui/material";
 
 export const SignInIcon: FC = () => {
   const {t} = useTranslation();
   const {user, logout} = useUserContext();
+  const isTradingAvailable = !!useTradingStatus().data;
   const isMobile = useMediaQuery("(max-width: 820px)");
 
   return (
@@ -57,6 +60,18 @@ export const SignInIcon: FC = () => {
             <FaHistory/>
             {t("Sessions")}
           </Dropdown.Item>
+          {isTradingAvailable && (
+            <>
+              <Dropdown.Item as={Link} to={routes.profile.autoTrading} className={"d-flex gap-2 align-items-center"}>
+                <TbRepeat/>
+                {t("Automatic trading")}
+              </Dropdown.Item>
+              <Dropdown.Item as={Link} to={routes.profile.revolutX} className={"d-flex gap-2 align-items-center"}>
+                <RiLink/>
+                {t("Revolut X connection")}
+              </Dropdown.Item>
+            </>
+          )}
 
           {(user.role === UserRole.Editor || user.role === UserRole.Admin || user.role === UserRole.Manager) && (
             <Dropdown.Divider/>
