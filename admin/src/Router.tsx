@@ -119,8 +119,25 @@ const AiChatMarketBrief = lazy(() =>
     default: m.AiChatMarketBrief,
   }))
 )
-const Trading = lazy(() =>
-  import("@/pages/Trading.tsx").then((m) => ({ default: m.Trading }))
+const TradingOverview = lazy(() =>
+  import("@/pages/TradingOverview.tsx").then((m) => ({
+    default: m.TradingOverview,
+  }))
+)
+const TradingUsers = lazy(() =>
+  import("@/pages/TradingUsers.tsx").then((m) => ({
+    default: m.TradingUsers,
+  }))
+)
+const TradingStrategies = lazy(() =>
+  import("@/pages/TradingStrategies.tsx").then((m) => ({
+    default: m.TradingStrategies,
+  }))
+)
+const TradingOrders = lazy(() =>
+  import("@/pages/TradingOrders.tsx").then((m) => ({
+    default: m.TradingOrders,
+  }))
 )
 const ServerDataValidation = lazy(() =>
   import("@/pages/ServerDataValidation.tsx").then((m) => ({
@@ -338,7 +355,31 @@ export const Router: FC = () => {
           path={`/${routes.trading}`}
           element={
             <Suspense fallback={<PageLoader />}>
-              <Trading />
+              <TradingOverview />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.tradingUsers}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TradingUsers />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.tradingStrategies}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TradingStrategies />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.tradingOrders}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TradingOrders />
             </Suspense>
           }
         />

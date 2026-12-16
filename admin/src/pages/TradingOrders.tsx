@@ -8,6 +8,7 @@ import { useTradingUsers } from "@/utils/hooks/useTradingUsers.ts"
 import type { TradingOrderItem } from "@/utils/types/trading.ts"
 import { Notice } from "@/components/aiChat/AiChatShared.tsx"
 import { StateCell } from "@/components/trading/StateCell.tsx"
+import { TradingHeader } from "@/components/trading/TradingHeader.tsx"
 import { Button } from "@/components/ui/button.tsx"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx"
 import { Skeleton } from "@/components/ui/skeleton.tsx"
@@ -70,73 +71,73 @@ export const TradingOrders: FC = () => {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.per_page)) : 1
 
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Obchody</h2>
-        {users && users.length > 0 && (
-          <Select
-            value={userId === null ? EVERYBODY : String(userId)}
-            onValueChange={(value) => {
-              setUserId(value === EVERYBODY ? null : Number(value))
-              setPage(1)
-            }}
-          >
-            <SelectTrigger aria-label="Uživatel" className="w-56">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={EVERYBODY}>Všichni uživatelé</SelectItem>
-              {users.map((user) => (
-                <SelectItem key={user.user_id} value={String(user.user_id)}>
-                  {userName(user.nickname, user.user_id)}
-                </SelectItem>
+    <div className="space-y-6">
+      <TradingHeader title="Obchody" description="Pokyny všech uživatelů, i přeskočené a nepovedené" />
+      <section className="space-y-3 rounded-lg border border-border bg-card p-5">
+          {users && users.length > 0 && (
+            <Select
+              value={userId === null ? EVERYBODY : String(userId)}
+              onValueChange={(value) => {
+                setUserId(value === EVERYBODY ? null : Number(value))
+                setPage(1)
+              }}
+            >
+              <SelectTrigger aria-label="Uživatel" className="w-56">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={EVERYBODY}>Všichni uživatelé</SelectItem>
+                {users.map((user) => (
+                  <SelectItem key={user.user_id} value={String(user.user_id)}>
+                    {userName(user.nickname, user.user_id)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+        {isPending && <Skeleton className="h-24 w-full" />}
+        {isError && <Notice tone="error">Obchody se nepodařilo načíst.</Notice>}
+        {data?.total === 0 && <p className="text-sm text-muted-foreground">Zatím žádné obchody.</p>}
+        {data && data.items.length > 0 && (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Termín</TableHead>
+                <TableHead>Uživatel</TableHead>
+                <TableHead>Strategie</TableHead>
+                <TableHead>Pokyn</TableHead>
+                <TableHead className="text-right">Zadáno</TableHead>
+                <TableHead className="text-right">Provedeno</TableHead>
+                <TableHead>Výsledek</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((item) => (
+                <OrderRow key={`${item.kind}-${item.item_id}`} item={item} />
               ))}
-            </SelectContent>
-          </Select>
+            </TableBody>
+          </Table>
         )}
-      </div>
 
-      {isPending && <Skeleton className="h-24 w-full" />}
-      {isError && <Notice tone="error">Obchody se nepodařilo načíst.</Notice>}
-      {data?.total === 0 && <p className="text-sm text-muted-foreground">Zatím žádné obchody.</p>}
-      {data && data.items.length > 0 && (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Termín</TableHead>
-              <TableHead>Uživatel</TableHead>
-              <TableHead>Strategie</TableHead>
-              <TableHead>Pokyn</TableHead>
-              <TableHead className="text-right">Zadáno</TableHead>
-              <TableHead className="text-right">Provedeno</TableHead>
-              <TableHead>Výsledek</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((item) => (
-              <OrderRow key={`${item.kind}-${item.item_id}`} item={item} />
-            ))}
-          </TableBody>
-        </Table>
-      )}
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Stránka {page} z {totalPages}
-          </p>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              <ChevronLeft className="size-4" />
-              Předchozí
-            </Button>
-            <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
-              Další
-              <ChevronRight className="size-4" />
-            </Button>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Stránka {page} z {totalPages}
+            </p>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                <ChevronLeft className="size-4" />
+                Předchozí
+              </Button>
+              <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+                Další
+                <ChevronRight className="size-4" />
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
-    </section>
+        )}
+      </section>
+    </div>
   )
 }

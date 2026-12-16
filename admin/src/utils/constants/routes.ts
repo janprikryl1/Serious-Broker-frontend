@@ -23,6 +23,7 @@ import {
   History,
   Newspaper,
   ArrowLeftRight,
+  Layers,
 } from "lucide-react"
 import type { NavigationEntry, NavRoute } from "@/utils/types/Route.ts"
 
@@ -61,6 +62,9 @@ export const routes = {
   aiChatHistory: "ai_chat/history",
   aiChatMarketBrief: "ai_chat/market_brief",
   trading: "trading",
+  tradingUsers: "trading/users",
+  tradingStrategies: "trading/strategies",
+  tradingOrders: "trading/orders",
 } as const
 
 /*
@@ -69,7 +73,8 @@ export const routes = {
  * - Databáze: Nastavení coinů, Binance index, Generická data, Cache, Log
  * - Server: Info o serveru, Error log, Kontrola dat
  * - AI asistent: Přehled (stav, model), Obsah webu (index stránek), Historie (využití, náklady, konverzace)
- * - Zbytek samostatně: Přehled, Automatické obchodování, Slovník, Dema, Formuláře, Feedback, QR kódy
+ * - Obchodování: Přehled (worker, hlavní vypínač, chyby), Uživatelé, Strategie, Obchody
+ * - Zbytek samostatně: Přehled, Slovník, Dema, Formuláře, Feedback, QR kódy
  */
 export const navigationStructure: NavigationEntry[] = [
   {
@@ -201,10 +206,36 @@ export const navigationStructure: NavigationEntry[] = [
     ],
   },
   {
-    path: routes.trading,
-    label: "Automatické obchodování",
+    type: "group",
+    id: "trading",
+    label: "Obchodování",
     icon: ArrowLeftRight,
-    migrated: true,
+    children: [
+      {
+        path: routes.trading,
+        label: "Přehled",
+        icon: Gauge,
+        migrated: true,
+      },
+      {
+        path: routes.tradingUsers,
+        label: "Uživatelé",
+        icon: Users,
+        migrated: true,
+      },
+      {
+        path: routes.tradingStrategies,
+        label: "Strategie",
+        icon: Layers,
+        migrated: true,
+      },
+      {
+        path: routes.tradingOrders,
+        label: "Obchody",
+        icon: History,
+        migrated: true,
+      },
+    ],
   },
   {
     path: routes.glossary,

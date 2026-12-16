@@ -2,7 +2,7 @@ import { useState, type FC } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { toast } from "sonner"
-import { Activity, ArrowLeftRight, KeyRound, Layers, Power, RefreshCw } from "lucide-react"
+import { Activity, ArrowLeftRight, KeyRound, Layers, Power } from "lucide-react"
 import { getTradingAdmin, setTradingEnabled } from "@/utils/api/tradingService.ts"
 import type { TradingAdmin } from "@/utils/types/trading.ts"
 import { toCzechDate, toCzechDateFormat } from "@/utils/functions/dateFunctions.ts"
@@ -32,10 +32,9 @@ import {
 } from "@/components/ui/table.tsx"
 import { cn } from "@/lib/utils.ts"
 import { CONNECTIONS, formatEur, lookOf, STRATEGIES, type TradingLook } from "@/utils/functions/tradingTexts.ts"
-import { TradingUsers } from "@/components/trading/TradingUsers.tsx"
-import { TradingOrders } from "@/components/trading/TradingOrders.tsx"
+import { TradingHeader } from "@/components/trading/TradingHeader.tsx"
 
-const TRADING_KEY = ["admin", "trading"]
+const TRADING_KEY = ["admin", "trading", "overview"]
 
 const EVENTS: Record<string, string> = {
   order_failed: "Pokyn neprošel",
@@ -233,9 +232,8 @@ const LastErrors: FC<{ errors: TradingAdmin["errors"] }> = ({ errors }) => (
   </section>
 )
 
-export const Trading: FC = () => {
-  const queryClient = useQueryClient()
-  const { data, error, isPending, isFetching } = useQuery({
+export const TradingOverview: FC = () => {
+  const { data, error, isPending } = useQuery({
     queryKey: TRADING_KEY,
     queryFn: getTradingAdmin,
     refetchInterval: 30_000,
@@ -245,16 +243,10 @@ export const Trading: FC = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Automatické obchodování</h1>
-          <p className="text-sm text-muted-foreground">Revolut X, zkušební verze se skutečnými pokyny</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => void queryClient.invalidateQueries({ queryKey: TRADING_KEY })} disabled={isFetching}>
-          <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
-          Obnovit
-        </Button>
-      </header>
+      <TradingHeader
+        title="Automatické obchodování"
+        description="Revolut X, zkušební verze se skutečnými pokyny"
+      />
 
       {error && (
         <Notice tone="error">
@@ -300,8 +292,6 @@ export const Trading: FC = () => {
       {data && (
         <>
           <MasterSwitch data={data} />
-          <TradingUsers />
-          <TradingOrders />
           <DailyVolume days={data.days} />
           <LastErrors errors={data.errors} />
         </>
