@@ -1,4 +1,5 @@
 import { FC, useState } from "react";
+import { Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, ButtonColor } from "../reusable/Button.tsx";
@@ -13,12 +14,13 @@ import {
   previewForm,
   previewPlan,
   resumeStrategy,
+  setOrderMode,
   stopStrategy,
 } from "../../utils/api/tradingService.ts";
 import { TRADING_QUERY_KEY, useIsTradingRunning } from "../../utils/hooks/queries/useTrading.ts";
-import { errorText, reasonText, scheduleText, strategyLook } from "../../utils/trading/texts.ts";
+import { ORDER_MODES, errorText, orderModeLabel, reasonText, scheduleText, strategyLook } from "../../utils/trading/texts.ts";
 import { formatDateTime, formatEur, formatPercent } from "../../utils/trading/format.ts";
-import type { TradingStrategy } from "../../utils/types/trading.ts";
+import type { TradingOrderMode, TradingStrategy } from "../../utils/types/trading.ts";
 
 const loadPreview = (strategy: TradingStrategy) => strategy.investment_plan_id !== null
   ? previewPlan(strategy.investment_plan_id)
@@ -40,6 +42,11 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
       await queryClient.invalidateQueries({ queryKey: TRADING_QUERY_KEY });
     }
   };
+
+  const changeOrderMode = (strategy: TradingStrategy, orderMode: TradingOrderMode) => run(async () => {
+    await setOrderMode(strategy.id, orderMode);
+    showToast.success(t("The order type is changed. It applies from the next trade."));
+  });
 
   const stop = async (strategy: TradingStrategy) => {
     const answer = await CustomSwal.fire({
@@ -74,6 +81,21 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
                   <dd>{formatDateTime(strategy.next_slot_utc, language)}</dd>
                 </>
               )}
+              <dt>{t("Orders")}</dt>
+              <dd>
+                {strategy.status === "stopped" || strategy.status === "finished" ? (
+                  orderModeLabel(t, strategy.order_mode)
+                ) : (
+                  <Form.Select
+                    aria-label={t("Orders")}
+                    className="select-box-outline tw-w-full sm:tw-w-auto"
+                    value={strategy.order_mode}
+                    onChange={(e) => changeOrderMode(strategy, e.target.value as TradingOrderMode)}
+                  >
+                    {ORDER_MODES.map((mode) => <option key={mode.value} value={mode.value}>{t(mode.label)}</option>)}
+                  </Form.Select>
+                )}
+              </dd>
               <dt>{t("Coins")}</dt>
               <dd>{strategy.coins.map((coin) => `${coin.asset_label} ${formatPercent(coin.allocation, language)}`).join(", ")}</dd>
               <dt>{t("Bought")}</dt>
@@ -104,9 +126,10 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
           schedule={activating}
           hasSellLight={activating.sell_traffic_light_id !== null}
           loadPreview={() => loadPreview(activating)}
-          activate={(hash) => activating.status === "needs_confirmation"
-            ? confirmStrategy(activating.id, hash)
-            : resumeStrategy(activating.id)}
+          orderMode={activating.order_mode}
+          activate={(hash, orderMode) => activating.status === "needs_confirmation"
+            ? confirmStrategy(activating.id, hash, orderMode)
+            : resumeStrategy(activating.id, orderMode)}
           onClose={() => setActivating(null)}
           onDone={() => setActivating(null)}
         />

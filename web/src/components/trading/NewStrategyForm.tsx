@@ -257,7 +257,7 @@ export const NewStrategyForm: FC = () => {
           schedule={previewed}
           hasSellLight={previewed.sell_traffic_light_id !== null}
           loadPreview={() => previewForm(previewed)}
-          activate={(hash) => createStrategyFromForm(previewed, hash)}
+          activate={(hash, orderMode) => createStrategyFromForm(previewed, hash, orderMode)}
           onClose={() => setPreviewed(null)}
           onDone={reset}
         />

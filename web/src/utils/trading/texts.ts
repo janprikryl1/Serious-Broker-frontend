@@ -1,5 +1,11 @@
 import type { TFunction } from "i18next";
-import type { TradingConnectionStatus, TradingHistoryItem, TradingLightRule, TradingStrategy } from "../types/trading.ts";
+import type {
+  TradingConnectionStatus,
+  TradingHistoryItem,
+  TradingLightRule,
+  TradingOrderMode,
+  TradingStrategy,
+} from "../types/trading.ts";
 import { formatEur, formatPercent } from "./format.ts";
 
 /*
@@ -22,6 +28,7 @@ const REASONS: Record<string, string> = {
   order_limit: "Limited by your limit for one trade",
   daily_limit: "Limited by your daily limit",
   price_moved: "The price moved too far, the rest was not traded",
+  maker_not_filled: "Nobody traded at the fee-free price in time, the rest was not traded",
   rejected: "The exchange rejected the order",
   send_failed: "The order could not be sent",
   too_late: "The scheduled time was missed, missed trades are not made up",
@@ -59,7 +66,26 @@ const ERRORS: Record<string, string> = {
   already_active: "This plan is already traded automatically",
   composition_changed: "The coins have changed in the meantime. Check the summary again.",
   strategy_not_found: "The strategy no longer exists",
+  invalid_order_mode: "Choose how the orders should be placed",
+  not_active: "The strategy no longer trades",
 };
+
+/** The choice offered to the user; the first one is the default. */
+export const ORDER_MODES: { value: TradingOrderMode; label: string; description: string }[] = [
+  {
+    value: "maker_taker",
+    label: "With a fee, always trades",
+    description: "First an order without a fee. What it does not buy within 90 seconds is traded at the market price for a fee of 0.09 %.",
+  },
+  {
+    value: "maker_only",
+    label: "Without a fee, may not trade",
+    description: "Only an order without a fee, waiting up to 30 minutes. If the price moves away, part of the trade or all of it is not made.",
+  },
+];
+
+export const orderModeLabel = (t: TFunction, mode: TradingOrderMode) =>
+  t(ORDER_MODES.find((item) => item.value === mode)?.label ?? ORDER_MODES[0].label);
 
 const PROBLEMS: Record<string, string> = {
   invalid_buy_light: "The buy traffic light does not exist",
