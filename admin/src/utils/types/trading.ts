@@ -86,7 +86,14 @@ export type TradingUser = {
 
 export type TradingFeatureAccess = {
   mode: "off" | "selected" | "all"
-  users: { user_id: number; nickname: string | null; enabled: boolean }[]
+  users: {
+    user_id: number
+    firstname: string | null
+    surname: string | null
+    nickname: string | null
+    email: string | null
+    enabled: boolean
+  }[]
 }
 
 export type TradingLightRule = {

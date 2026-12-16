@@ -31,7 +31,10 @@ export const TradingAccess: FC = () => {
   const visibleUsers = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase("cs-CZ")
     return (current?.users ?? []).filter((user) =>
-      !needle || `${user.nickname ?? ""} ${user.user_id}`.toLocaleLowerCase("cs-CZ").includes(needle),
+      !needle ||
+      `${user.firstname ?? ""} ${user.surname ?? ""} ${user.nickname ?? ""} ${user.email ?? ""} ${user.user_id}`
+        .toLocaleLowerCase("cs-CZ")
+        .includes(needle),
     )
   }, [current?.users, search])
 
@@ -77,12 +80,19 @@ export const TradingAccess: FC = () => {
               </div>
               <div className="relative max-w-sm">
                 <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-9" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Hledat podle jména nebo ID" aria-label="Hledat uživatele" />
+                <Input className="pl-9" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Hledat podle jména, přezdívky, e-mailu nebo ID" aria-label="Hledat uživatele" />
               </div>
               <div className="divide-y divide-border rounded-md border border-border">
                 {visibleUsers.map((user) => (
                   <Label key={user.user_id} className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
-                    <span><span className="block font-medium">{user.nickname || `Uživatel ${user.user_id}`}</span><span className="text-xs text-muted-foreground">ID {user.user_id}</span></span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">
+                        {[user.firstname, user.surname].filter(Boolean).join(" ") || user.nickname || `Uživatel ${user.user_id}`}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {[user.nickname, user.email, `ID ${user.user_id}`].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
                     <Switch checked={user.enabled} onCheckedChange={(enabled) => update((value) => ({ ...value, users: value.users.map((item) => item.user_id === user.user_id ? { ...item, enabled } : item) }))} aria-label={`Povolit funkci uživateli ${user.nickname ?? user.user_id}`} />
                   </Label>
                 ))}
