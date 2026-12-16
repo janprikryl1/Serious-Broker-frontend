@@ -8,7 +8,7 @@ import {
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table"
-import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3 } from "lucide-react"
+import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, Trash2 } from "lucide-react"
 import {
   Table,
   TableBody,
@@ -36,6 +36,7 @@ type Props = {
   users: UserType[]
   isLoading: boolean
   onRowClick: (user: UserType) => void
+  onDelete: (user: UserType) => void
 }
 
 /* Stabilní klíče pro skeleton řádky — index jako key biome právem hlásí. */
@@ -44,7 +45,7 @@ const SKELETON_ROW_IDS = Array.from(
   (_, index) => `skeleton-row-${index}`
 )
 
-export const UsersTable: FC<Props> = ({ users, isLoading, onRowClick }) => {
+export const UsersTable: FC<Props> = ({ users, isLoading, onRowClick, onDelete }) => {
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState("")
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
@@ -129,6 +130,7 @@ export const UsersTable: FC<Props> = ({ users, isLoading, onRowClick }) => {
                     </TableHead>
                   )
                 })}
+                <TableHead className="w-16 text-right">Akce</TableHead>
               </TableRow>
             ))}
           </TableHeader>
@@ -142,12 +144,13 @@ export const UsersTable: FC<Props> = ({ users, isLoading, onRowClick }) => {
                       <Skeleton className="h-4 w-full" />
                     </TableCell>
                   ))}
+                    <TableCell><Skeleton className="ml-auto h-8 w-8" /></TableCell>
                 </TableRow>
               ))
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={table.getVisibleLeafColumns().length}
+                  colSpan={table.getVisibleLeafColumns().length + 1}
                   className="h-24 text-center text-muted-foreground"
                 >
                   Žádní uživatelé neodpovídají filtru.
@@ -168,6 +171,18 @@ export const UsersTable: FC<Props> = ({ users, isLoading, onRowClick }) => {
                       )}
                     </TableCell>
                   ))}
+                  <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(row.original)}
+                      aria-label={`Odstranit uživatele ${row.original.email}`}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))
             )}
