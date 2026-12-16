@@ -129,6 +129,11 @@ const TradingUsers = lazy(() =>
     default: m.TradingUsers,
   }))
 )
+const TradingAccess = lazy(() =>
+  import("@/pages/TradingAccess.tsx").then((m) => ({
+    default: m.TradingAccess,
+  }))
+)
 const TradingStrategies = lazy(() =>
   import("@/pages/TradingStrategies.tsx").then((m) => ({
     default: m.TradingStrategies,
@@ -364,6 +369,14 @@ export const Router: FC = () => {
           element={
             <Suspense fallback={<PageLoader />}>
               <TradingUsers />
+            </Suspense>
+          }
+        />
+        <Route
+          path={`/${routes.tradingAccess}`}
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TradingAccess />
             </Suspense>
           }
         />

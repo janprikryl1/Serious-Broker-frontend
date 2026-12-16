@@ -1,11 +1,20 @@
 import { api } from "@/utils/api/axiosInstance.ts"
-import type { TradingAdmin, TradingOrders, TradingUser } from "@/utils/types/trading.ts"
+import type { TradingAdmin, TradingFeatureAccess, TradingOrders, TradingUser } from "@/utils/types/trading.ts"
 
 export const getTradingAdmin = async (): Promise<TradingAdmin> =>
   (await api.get<TradingAdmin>("trading/admin.php")).data
 
 export const getTradingUsers = async (): Promise<TradingUser[]> =>
   (await api.get<{ users: TradingUser[] }>("trading/admin_users.php")).data.users
+
+export const getTradingFeatureAccess = async (): Promise<TradingFeatureAccess> =>
+  (await api.get<TradingFeatureAccess>("trading/admin_feature_access.php")).data
+
+export const updateTradingFeatureAccess = async (data: TradingFeatureAccess): Promise<TradingFeatureAccess> =>
+  (await api.post<TradingFeatureAccess>("trading/admin_feature_access.php", {
+    mode: data.mode,
+    user_ids: data.users.filter((user) => user.enabled).map((user) => user.user_id),
+  })).data
 
 export const getTradingOrders = async (page: number, userId: number | null): Promise<TradingOrders> =>
   (

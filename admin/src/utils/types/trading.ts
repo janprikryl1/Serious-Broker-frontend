@@ -10,7 +10,6 @@ export type TradingAdmin = {
   }
   configuration: {
     web_enabled: boolean
-    pilot_only: boolean
     sodium_available: boolean
     signing_key_set: boolean
     seal_key_set: boolean
@@ -83,6 +82,11 @@ export type TradingUser = {
   balances?: TradingBalance[]
   balances_updated_at_utc?: string | null
   strategies: TradingStrategy[]
+}
+
+export type TradingFeatureAccess = {
+  mode: "off" | "selected" | "all"
+  users: { user_id: number; nickname: string | null; enabled: boolean }[]
 }
 
 export type TradingLightRule = {
