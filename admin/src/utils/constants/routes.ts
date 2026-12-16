@@ -63,6 +63,7 @@ export const routes = {
   aiChatMarketBrief: "ai_chat/market_brief",
   trading: "trading",
   tradingUsers: "trading/users",
+  tradingAccess: "trading/access",
   tradingStrategies: "trading/strategies",
   tradingOrders: "trading/orders",
 } as const
@@ -221,6 +222,12 @@ export const navigationStructure: NavigationEntry[] = [
         path: routes.tradingUsers,
         label: "Uživatelé",
         icon: Users,
+        migrated: true,
+      },
+      {
+        path: routes.tradingAccess,
+        label: "Pilotní přístup",
+        icon: ShieldCheck,
         migrated: true,
       },
       {
