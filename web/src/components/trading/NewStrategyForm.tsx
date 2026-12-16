@@ -236,7 +236,7 @@ export const NewStrategyForm: FC = () => {
         )}
         {tooSmall.length > 0 && (
           <p className="tw-mb-0 tw-text-red">
-            {t("The amount is below the minimum of the exchange for these coins")}: {tooSmall.map((coin) => coin.asset_label).join(", ")}
+            {t("The amount is too small to meet the exchange minimum after rounding")}: {tooSmall.map((coin) => coin.asset_label).join(", ")}
           </p>
         )}
 
