@@ -791,7 +791,7 @@ const UserDetailDialog: FC<{ user: TradingUser | null; onClose: () => void }> = 
 
   return (
     <Dialog open={!!user} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+      <DialogContent className="w-[min(90vw,56rem)] !max-w-none max-h-[88vh] overflow-y-auto p-6 text-base">
         {user && (
           <>
             <DialogHeader>
