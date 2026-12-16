@@ -69,6 +69,7 @@ export const NewStrategyForm: FC = () => {
     && coins.every((coin) => Number(coin.percent) > 0)
     && isWholeSum
     && Number(amount) > 0
+    && tooSmall.length === 0
     && frequency !== ""
     && (!isPeriodic || hour !== "")
     && (!needsDay || day !== "");

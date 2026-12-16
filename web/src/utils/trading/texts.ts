@@ -66,6 +66,7 @@ const PROBLEMS: Record<string, string> = {
   invalid_sell_light: "The sell traffic light does not exist",
   currency_not_eur: "Only plans in EUR can be traded. Change the currency of the plan.",
   invalid_amount: "Enter an amount higher than 0",
+  coin_below_minimum: "The amount is below the minimum of the exchange for these coins",
   invalid_schedule: "Choose the day and the hour",
   too_many_coins: "There can be at most 30 coins",
   no_tradable_coin: "None of the coins can be traded",
