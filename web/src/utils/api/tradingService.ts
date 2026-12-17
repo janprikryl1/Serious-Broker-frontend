@@ -64,7 +64,10 @@ export const previewPlan = async (planId: number) =>
 
 export const previewForm = async (strategy: TradingFormStrategy) =>
   (await api.get<TradingPreview>("trading/preview.php", {
-    params: {
+    params: strategy.side === "sell" ? {
+      side: "sell",
+      coins: strategy.coins.map((coin) => `${coin.asset_label}:${coin.sell_base}`).join(","),
+    } : {
       coins: strategy.coins.map((coin) => `${coin.asset_label}:${coin.allocation}`).join(","),
       amount_eur: strategy.amount_eur,
       frequency: strategy.frequency,
@@ -109,7 +112,7 @@ export const setOrderMode = async (id: number, orderMode: TradingOrderMode) =>
 export const stopStrategy = async (id: number) =>
   (await api.delete("trading/strategies.php", { params: { id } })).data;
 
-export const getTradingHistory = async (page: number, perPage: number, strategyId: number | null) =>
+export const getTradingHistory = async (page: number, perPage: number, strategyId: number | null, asset: string | null = null) =>
   (await api.get<TradingHistory>("trading/orders.php", {
-    params: { page, per_page: perPage, strategy_id: strategyId },
+    params: { page, per_page: perPage, strategy_id: strategyId, asset },
   })).data;

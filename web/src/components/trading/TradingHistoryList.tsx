@@ -54,18 +54,19 @@ const HistoryItem: FC<{ item: TradingHistoryItem }> = ({ item }) => {
   );
 };
 
-export const TradingHistoryList: FC<{ strategies: TradingStrategy[] }> = ({ strategies }) => {
+/** With `asset`, only the orders of that coin, without the choice of a strategy. */
+export const TradingHistoryList: FC<{ strategies: TradingStrategy[]; asset?: string }> = ({ strategies, asset }) => {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [strategyId, setStrategyId] = useState<number | null>(null);
-  const { data, isError } = useTradingHistory(page, PER_PAGE, strategyId);
+  const { data, isError } = useTradingHistory(page, PER_PAGE, strategyId, asset ?? null);
 
   return (
     <>
-      {strategies.length > 1 && (
+      {!asset && strategies.length > 1 && (
         <Form.Select
           aria-label={t("Strategy")}
-          className="select-box-outline tw-mb-3 tw-w-full sm:tw-w-auto"
+          className="select-box-outline tw-mb-3 tw-w-full !tw-pr-10 sm:tw-w-auto sm:tw-min-w-[240px]"
           value={strategyId ?? ""}
           onChange={(e) => {
             setStrategyId(e.target.value ? Number(e.target.value) : null);

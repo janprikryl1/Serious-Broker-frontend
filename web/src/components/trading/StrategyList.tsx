@@ -24,7 +24,11 @@ import type { TradingOrderMode, TradingStrategy } from "../../utils/types/tradin
 
 const loadPreview = (strategy: TradingStrategy) => strategy.investment_plan_id !== null
   ? previewPlan(strategy.investment_plan_id)
-  : previewForm({ ...strategy, frequency: strategy.frequency ?? "once" });
+  : previewForm({
+    ...strategy,
+    frequency: strategy.frequency ?? "once",
+    coins: strategy.coins.map((coin) => ({ ...coin, sell_base: coin.sell_base ?? undefined })),
+  });
 
 export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies }) => {
   const { t, i18n } = useTranslation();
@@ -74,7 +78,11 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
             </div>
             <dl className="tw-mb-3 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-1 [&_dd]:tw-mb-0 [&_dt]:tw-font-normal [&_dt]:tw-text-stone-400">
               <dt>{t("Amount")}</dt>
-              <dd>{formatEur(strategy.amount_eur, language)}, {scheduleText(t, strategy)}</dd>
+              <dd>
+                {strategy.side === "sell"
+                  ? `${t("One-time sale")}, ${scheduleText(t, strategy)}`
+                  : `${formatEur(strategy.amount_eur, language)}, ${scheduleText(t, strategy)}`}
+              </dd>
               {isRunning && strategy.next_slot_utc && (
                 <>
                   <dt>{t("Next time")}</dt>
@@ -97,7 +105,11 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
                 )}
               </dd>
               <dt>{t("Coins")}</dt>
-              <dd>{strategy.coins.map((coin) => `${coin.asset_label} ${formatPercent(coin.allocation, language)}`).join(", ")}</dd>
+              <dd>
+                {strategy.coins.map((coin) => strategy.side === "sell"
+                  ? `${coin.asset_label} ${coin.sell_base ?? ""}`
+                  : `${coin.asset_label} ${formatPercent(coin.allocation, language)}`).join(", ")}
+              </dd>
               <dt>{t("Bought")}</dt>
               <dd>{formatEur(strategy.bought_eur, language)}</dd>
               {strategy.sold_eur > 0 && (

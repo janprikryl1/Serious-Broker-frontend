@@ -1,9 +1,10 @@
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { TitleHeader } from "../../../components/about/TitleHeader.tsx";
 import { SpinnerLoader } from "../../../components/reusable/SpinnerLoader.tsx";
 import { GettingStarted } from "../../../components/trading/GettingStarted.tsx";
-import { NewStrategyForm } from "../../../components/trading/NewStrategyForm.tsx";
+import { NewStrategyForm, type StrategyPrefill } from "../../../components/trading/NewStrategyForm.tsx";
 import { StopAllButton } from "../../../components/trading/StopAllButton.tsx";
 import { StrategyList } from "../../../components/trading/StrategyList.tsx";
 import { TradingBalances } from "../../../components/trading/TradingBalances.tsx";
@@ -30,6 +31,18 @@ export const AutoTrading: FC = () => {
   const isConnected = connectionStatus === "verified" || connectionStatus === "pending";
   const hasStrategies = !!strategies?.length;
   const isNew = connection !== undefined && strategies !== undefined && !connection.connection && !hasStrategies;
+  // A coin chosen in the balances: the form opens with it. `key` lets the same coin be chosen again.
+  const [prefill, setPrefill] = useState<StrategyPrefill | null>(null);
+
+  // A coin chosen on the connection page. Cleared from history, so a reload does not choose it again.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const tradeCoin = (location.state as { tradeCoin?: Omit<StrategyPrefill, "key"> } | null)?.tradeCoin;
+  useEffect(() => {
+    if (!tradeCoin || !isConnected) return;
+    setPrefill({ ...tradeCoin, key: Date.now() });
+    navigate(location.pathname, { replace: true, state: null });
+  }, [tradeCoin, isConnected, navigate, location.pathname]);
 
   return (
     <>
@@ -65,13 +78,18 @@ export const AutoTrading: FC = () => {
 
             {connection && connectionStatus === "verified" && (
               <TradingCard title={t("Balances on Revolut X")}>
-                <TradingBalances balances={connection.balances} updatedAt={connection.balances_updated_at_utc} />
+                <TradingBalances
+                  balances={connection.balances}
+                  updatedAt={connection.balances_updated_at_utc}
+                  strategies={strategies ?? []}
+                  onTrade={isConnected ? (side, asset) => setPrefill({ side, asset, key: Date.now() }) : undefined}
+                />
               </TradingCard>
             )}
 
             {isConnected && (
               <TradingCard title={t("New strategy")}>
-                <NewStrategyForm />
+                <NewStrategyForm prefill={prefill} />
               </TradingCard>
             )}
 

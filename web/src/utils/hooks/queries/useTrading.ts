@@ -80,10 +80,10 @@ export const useTradingStrategies = (enabled: boolean) => useQuery({
   refetchInterval: REFRESH_INTERVAL,
 });
 
-export const useTradingHistory = (page: number, perPage: number, strategyId: number | null) => useQuery({
+export const useTradingHistory = (page: number, perPage: number, strategyId: number | null, asset: string | null = null) => useQuery({
   ...LIVE,
-  queryKey: [...TRADING_QUERY_KEY, "history", page, perPage, strategyId],
-  queryFn: () => getTradingHistory(page, perPage, strategyId),
+  queryKey: [...TRADING_QUERY_KEY, "history", page, perPage, strategyId, asset],
+  queryFn: () => getTradingHistory(page, perPage, strategyId, asset),
   placeholderData: keepPreviousData,
   refetchInterval: REFRESH_INTERVAL,
 });
