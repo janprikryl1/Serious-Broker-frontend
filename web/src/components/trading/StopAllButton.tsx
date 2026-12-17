@@ -34,7 +34,7 @@ export const StopAllButton: FC = () => {
   };
 
   return (
-    <Button color={ButtonColor.red} onClick={stop} disabled={isSending} className="primary tw-w-full sm:tw-w-auto">
+    <Button color={ButtonColor.red} onClick={stop} disabled={isSending} className="primary tw-w-full sm:tw-h-full sm:tw-w-auto">
       <FaStop className="tw-mr-2" aria-hidden="true" />
       {t("Stop everything")}
     </Button>

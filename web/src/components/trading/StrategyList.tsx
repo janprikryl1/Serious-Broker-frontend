@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AccordionToggleIcon } from "../reusable/AccordionToggleIcon.tsx";
 import { Button, ButtonColor } from "../reusable/Button.tsx";
 import { showToast } from "../toast/toastHelper.tsx";
+import { StrategyCalendar } from "./StrategyCalendar.tsx";
 import { TradingBadge } from "./TradingBadge.tsx";
 import { TradingPreviewModal } from "./TradingPreviewModal.tsx";
 import { CustomSwal } from "../../utils/functions/customSwal.ts";
@@ -38,6 +39,18 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
   const isRunning = useIsTradingRunning();
   const [activating, setActivating] = useState<TradingStrategy | null>(null);
   const [showInactive, setShowInactive] = useState(false);
+  // Every strategy starts folded; its line says what and when, the rest is a click away.
+  const [openIds, setOpenIds] = useState<Set<number>>(new Set());
+  const toggle = (id: number) => setOpenIds((open) => {
+    const next = new Set(open);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
+  const summary = (strategy: TradingStrategy) => [
+    strategy.side === "sell" ? t("One-time sale") : `${formatEur(strategy.amount_eur, language)}, ${scheduleText(t, strategy)}`,
+    strategy.coins.map((coin) => coin.asset_label).join(", "),
+    isRunning && strategy.status === "active" && strategy.next_slot_utc ? `${t("Next time")} ${formatDateTime(strategy.next_slot_utc, language)}` : null,
+  ].filter(Boolean).join(" · ");
   // Finished and stopped strategies never trade again; they are kept for their history.
   const isInactive = (strategy: TradingStrategy) => strategy.status === "finished" || strategy.status === "stopped";
   const active = strategies.filter((strategy) => !isInactive(strategy));
@@ -73,14 +86,27 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
   const renderList = (items: TradingStrategy[]) => (
       <ul className="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-4 tw-p-0">
         {items.map((strategy) => (
-          <li key={strategy.id} className="tw-rounded-xl tw-border tw-border-solid tw-border-stone-600 tw-p-4">
-            <div className="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-gap-3">
-              <strong className="tw-text-base sm:tw-text-lg">{strategy.name}</strong>
-              <TradingBadge {...strategyLook(strategy.status, isRunning)} />
-              {strategy.status !== "active" && strategy.status_reason && (
-                <span className="tw-text-stone-300">{reasonText(t, strategy.status_reason)}</span>
-              )}
-            </div>
+          <li key={strategy.id} className="tw-rounded-xl tw-border tw-border-solid tw-border-stone-600">
+            <button
+              type="button"
+              aria-expanded={openIds.has(strategy.id)}
+              onClick={() => toggle(strategy.id)}
+              className="tw-flex tw-w-full tw-items-center tw-gap-3 tw-rounded-xl tw-border-0 tw-bg-transparent tw-px-4 tw-py-3 tw-text-left tw-text-white tw-transition-colors hover:tw-bg-[var(--tertiary-color)]"
+            >
+              <div className="tw-min-w-0 tw-flex-1">
+                <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-3">
+                  <strong className="tw-text-base sm:tw-text-lg">{strategy.name}</strong>
+                  <TradingBadge {...strategyLook(strategy.status, isRunning)} />
+                  {strategy.status !== "active" && strategy.status_reason && (
+                    <span className="tw-text-sm tw-text-stone-300">{reasonText(t, strategy.status_reason)}</span>
+                  )}
+                </div>
+                <div className="tw-mt-1 tw-text-sm tw-text-stone-400">{summary(strategy)}</div>
+              </div>
+              <AccordionToggleIcon isOpen={openIds.has(strategy.id)} size={22} />
+            </button>
+            <Collapse in={openIds.has(strategy.id)}>
+            <div><div className="tw-px-4 tw-pb-4">
             <dl className="tw-mb-3 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-1 [&_dd]:tw-mb-0 [&_dt]:tw-font-normal [&_dt]:tw-text-stone-400">
               <dt>{t("Amount")}</dt>
               <dd>
@@ -134,6 +160,8 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
                 <Button color={ButtonColor.gray1} fontColor="var(--white-color)" onClick={() => stop(strategy)}>{t("Stop trading")}</Button>
               </div>
             )}
+            </div></div>
+            </Collapse>
           </li>
         ))}
       </ul>
@@ -141,6 +169,7 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
 
   return (
     <>
+      {isRunning && <StrategyCalendar strategies={active} />}
       {active.length > 0 ? (
         <>
           <h5 className="tw-mb-3 tw-text-sm tw-font-normal tw-text-stone-400 sm:tw-text-base">{t("Active")} ({active.length})</h5>
@@ -150,18 +179,18 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
         <p className="tw-mb-0 tw-text-stone-300">{t("No strategy is active.")}</p>
       )}
       {inactive.length > 0 && (
-        <div className="tw-mt-6">
+        <div className="tw-mt-6 tw-rounded-xl tw-border tw-border-solid tw-border-stone-600">
           <button
             type="button"
             aria-expanded={showInactive}
             onClick={() => setShowInactive((open) => !open)}
-            className="tw-flex tw-w-full tw-items-center tw-justify-between tw-rounded-xl tw-border tw-border-solid tw-border-stone-600 tw-bg-transparent tw-px-4 tw-py-3 tw-text-white tw-transition-colors hover:tw-bg-[var(--tertiary-color)]"
+            className="tw-flex tw-w-full tw-items-center tw-justify-between tw-rounded-xl tw-border-0 tw-bg-transparent tw-px-4 tw-py-3 tw-text-white tw-transition-colors hover:tw-bg-[var(--tertiary-color)]"
           >
-            <span>{t("Inactive")} ({inactive.length})</span>
+            <span className="tw-text-sm sm:tw-text-base">{t("Inactive")} ({inactive.length})</span>
             <AccordionToggleIcon isOpen={showInactive} size={22} />
           </button>
           <Collapse in={showInactive}>
-            <div><div className="tw-pt-4">{renderList(inactive)}</div></div>
+            <div><div className="tw-px-4 tw-pb-4">{renderList(inactive)}</div></div>
           </Collapse>
         </div>
       )}

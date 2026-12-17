@@ -65,13 +65,13 @@ export const AutoTrading: FC = () => {
 
             {/* The state and the stop button side by side; the button stays even when trading does not run. */}
             {(!isNew || connection) && (
-              <div className="tw-mb-6 tw-flex tw-flex-col tw-gap-3 sm:tw-flex-row sm:tw-items-center">
+              <div className="tw-mb-6 tw-flex tw-flex-col tw-gap-3 sm:tw-flex-row sm:tw-items-stretch">
                 {connection && (
-                  <div className="tw-flex-1 [&>*:last-child]:tw-mb-0">
+                  <div className="tw-flex tw-flex-1 tw-flex-col [&>*:last-child]:tw-mb-0 [&>*:only-child]:tw-flex-1">
                     <TradingServiceState status={status} settings={settings} connection={connection.connection} />
                   </div>
                 )}
-                {!isNew && <div className="tw-shrink-0"><StopAllButton /></div>}
+                {!isNew && <div className="tw-flex tw-shrink-0"><StopAllButton /></div>}
               </div>
             )}
             {connection && strategies && (!isConnected || !hasStrategies) && (
