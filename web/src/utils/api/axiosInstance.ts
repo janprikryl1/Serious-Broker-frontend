@@ -1,5 +1,6 @@
 import axios from "axios";
 import { backendUrl } from "../../env.ts";
+import { routes } from "../constants";
 
 /**
  * Centrální axios instance pro veškerou komunikaci s vlastním backendem.
@@ -43,23 +44,35 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+const AUTH_CHECK_PATH = "user/is_authenticated.php";
+
+/** One check at a time: a page fires several requests at once and they all may get 401. */
+let authCheck: Promise<boolean> | null = null;
+
+const isTokenStillValid = (): Promise<boolean> => {
+  authCheck ??= api.get(AUTH_CHECK_PATH)
+    .then(() => true)
+    .catch((error) => error.response?.status !== 401)
+    .finally(() => { authCheck = null; });
+  return authCheck;
+};
+
 /*
- * ZÁMĚRNĚ zde není response interceptor na 401.
- *
- * Aplikace dnes vypršelý token nikde centrálně neřeší — `ProviderUser` jen
- * odchytí chybu z `is_authenticated.php`, nechá `user` undefined a chráněné
- * routy přesměruje na homepage. Doplnit sem automatický logout by znamenalo
- * změnu chování autentizace, což je samostatné rozhodnutí. Až na to dojde,
- * patří to přesně sem:
- *
- * api.interceptors.response.use(
- *   (response) => response,
- *   (error) => {
- *     if (error.response?.status === 401) {
- *       localStorage.removeItem("token");
- *       // + propsat do ProviderUser, aby se vyčistil i stav uživatele
- *     }
- *     return Promise.reject(error);
- *   }
- * );
+ * A 401 does not always mean an invalid token: some endpoints answer 401 to a
+ * user without the right role (editor, admin). So the token is asked about once
+ * more and only a token that is really invalid logs the user out. After a full
+ * reload of the sign-in page the user state and the query cache start empty.
  */
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const isAuthCheck = error.config?.url?.endsWith(AUTH_CHECK_PATH);
+    if (error.response?.status === 401 && !isAuthCheck && localStorage.getItem("token")) {
+      if (!(await isTokenStillValid())) {
+        localStorage.removeItem("token");
+        if (window.location.pathname !== routes.signIn) window.location.assign(routes.signIn);
+      }
+    }
+    return Promise.reject(error);
+  },
+);
