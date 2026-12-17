@@ -597,6 +597,7 @@
     "Show the summary": "Show the summary",
     "Clear": "Clear",
     "New strategy": "New strategy",
+    "No strategy is active.": "No strategy is active.",
     "On the account": "On the account",
     "Buy {{asset}}": "Buy {{asset}}",
     "Sell {{asset}}": "Sell {{asset}}",

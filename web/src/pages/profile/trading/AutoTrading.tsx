@@ -63,8 +63,17 @@ export const AutoTrading: FC = () => {
               </p>
             </TradingCard>
 
-            {!isNew && <div className="tw-mb-6"><StopAllButton /></div>}
-            {connection && <TradingServiceState status={status} settings={settings} connection={connection.connection} />}
+            {/* The state and the stop button side by side; the button stays even when trading does not run. */}
+            {(!isNew || connection) && (
+              <div className="tw-mb-6 tw-flex tw-flex-col tw-gap-3 sm:tw-flex-row sm:tw-items-center">
+                {connection && (
+                  <div className="tw-flex-1 [&>*:last-child]:tw-mb-0">
+                    <TradingServiceState status={status} settings={settings} connection={connection.connection} />
+                  </div>
+                )}
+                {!isNew && <div className="tw-shrink-0"><StopAllButton /></div>}
+              </div>
+            )}
             {connection && strategies && (!isConnected || !hasStrategies) && (
               <GettingStarted connectionStatus={connectionStatus ?? "disconnected"} />
             )}
