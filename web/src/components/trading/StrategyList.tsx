@@ -1,7 +1,8 @@
 import { FC, useState } from "react";
-import { Form } from "react-bootstrap";
+import { Collapse, Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
+import { AccordionToggleIcon } from "../reusable/AccordionToggleIcon.tsx";
 import { Button, ButtonColor } from "../reusable/Button.tsx";
 import { showToast } from "../toast/toastHelper.tsx";
 import { TradingBadge } from "./TradingBadge.tsx";
@@ -36,6 +37,11 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
   const queryClient = useQueryClient();
   const isRunning = useIsTradingRunning();
   const [activating, setActivating] = useState<TradingStrategy | null>(null);
+  const [showInactive, setShowInactive] = useState(false);
+  // Finished and stopped strategies never trade again; they are kept for their history.
+  const isInactive = (strategy: TradingStrategy) => strategy.status === "finished" || strategy.status === "stopped";
+  const active = strategies.filter((strategy) => !isInactive(strategy));
+  const inactive = strategies.filter(isInactive);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -64,10 +70,9 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
     if (answer.isConfirmed) await run(() => stopStrategy(strategy.id));
   };
 
-  return (
-    <>
+  const renderList = (items: TradingStrategy[]) => (
       <ul className="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-4 tw-p-0">
-        {strategies.map((strategy) => (
+        {items.map((strategy) => (
           <li key={strategy.id} className="tw-rounded-xl tw-border tw-border-solid tw-border-stone-600 tw-p-4">
             <div className="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-gap-3">
               <strong className="tw-text-base sm:tw-text-lg">{strategy.name}</strong>
@@ -96,7 +101,7 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
                 ) : (
                   <Form.Select
                     aria-label={t("Orders")}
-                    className="select-box-outline tw-w-full sm:tw-w-auto"
+                    className="select-box-outline tw-w-full !tw-pr-10 sm:tw-w-auto"
                     value={strategy.order_mode}
                     onChange={(e) => changeOrderMode(strategy, e.target.value as TradingOrderMode)}
                   >
@@ -132,6 +137,34 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
           </li>
         ))}
       </ul>
+  );
+
+  return (
+    <>
+      {active.length > 0 ? (
+        <>
+          <h5 className="tw-mb-3 tw-text-sm tw-font-normal tw-text-stone-400 sm:tw-text-base">{t("Active")} ({active.length})</h5>
+          {renderList(active)}
+        </>
+      ) : (
+        <p className="tw-mb-0 tw-text-stone-300">{t("No strategy is active.")}</p>
+      )}
+      {inactive.length > 0 && (
+        <div className="tw-mt-6">
+          <button
+            type="button"
+            aria-expanded={showInactive}
+            onClick={() => setShowInactive((open) => !open)}
+            className="tw-flex tw-w-full tw-items-center tw-justify-between tw-rounded-xl tw-border tw-border-solid tw-border-stone-600 tw-bg-transparent tw-px-4 tw-py-3 tw-text-white tw-transition-colors hover:tw-bg-[var(--tertiary-color)]"
+          >
+            <span>{t("Inactive")} ({inactive.length})</span>
+            <AccordionToggleIcon isOpen={showInactive} size={22} />
+          </button>
+          <Collapse in={showInactive}>
+            <div><div className="tw-pt-4">{renderList(inactive)}</div></div>
+          </Collapse>
+        </div>
+      )}
       {activating && (
         <TradingPreviewModal
           title={activating.name}

@@ -90,7 +90,7 @@ export const TradingPreviewModal: FC<Props> = ({
               {!isOnce && preview.next_slot_utc && (
                 <>
                   <dt className="tw-font-normal tw-text-stone-400">{t("First time")}</dt>
-                  <dd className="tw-mb-0">{formatDateTime(preview.next_slot_utc, language)} ({t("Prague time")})</dd>
+                  <dd className="tw-mb-0">{formatDateTime(preview.next_slot_utc, language)}</dd>
                 </>
               )}
               {isEur && (

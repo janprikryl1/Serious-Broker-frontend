@@ -373,7 +373,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
 
         <hr className="tw-my-0 tw-text-secondary" />
 
-        <div className="tw-grid tw-grid-cols-1 tw-gap-10 xl:tw-grid-cols-2">
+        <div className="tw-flex tw-flex-col tw-gap-10 md:tw-flex-row md:tw-gap-20">
           <div className="tw-flex tw-flex-col tw-gap-6">
             <h6 className="tw-mb-0 tw-pb-0 tw-text-sm sm:tw-text-base lg:tw-text-lg">{kind === "once" ? t("When") : t("How often")}</h6>
             {kind === "once" ? (
@@ -434,7 +434,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
 
             {isPeriodic && (
               <div className="tw-flex tw-flex-col tw-gap-3">
-                <label htmlFor="strategy-hour" className="gray-3-color-text tw-text-sm sm:tw-text-base">{t("Hour (Prague time)")}</label>
+                <label htmlFor="strategy-hour" className="gray-3-color-text tw-text-sm sm:tw-text-base">{t("Hour")}</label>
                 <div className="tw-flex tw-items-center tw-gap-2">
                   <input
                     id="strategy-hour"
