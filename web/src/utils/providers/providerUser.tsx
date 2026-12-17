@@ -55,8 +55,9 @@ export const ProviderUser: FC<Props> = ({ children }) => {
             const currentPath = location.pathname;
             const isProtected = PROTECTED_ROUTES.some(route => currentPath.startsWith(route.replace(':id', '')));
 
+            // A protected page without a valid login leads to signing in, not to the homepage.
             if (isProtected && user === undefined) {
-                navigate(routes.home);
+                navigate(routes.signIn);
             }
         }
     }, [loading, user, location.pathname, navigate]);
