@@ -1,5 +1,5 @@
 import { FC, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { TitleHeader } from "../../../components/about/TitleHeader.tsx";
 import { Button, ButtonColor } from "../../../components/reusable/Button.tsx";
@@ -14,7 +14,7 @@ import { TradingLimits } from "../../../components/trading/TradingLimits.tsx";
 import { TradingNotice } from "../../../components/trading/TradingNotice.tsx";
 import { TradingUnavailable } from "../../../components/trading/TradingUnavailable.tsx";
 import { routes } from "../../../utils/constants";
-import { useTradingConnection, useTradingSettings, useTradingStatus } from "../../../utils/hooks/queries/useTrading.ts";
+import { useTradingConnection, useTradingSettings, useTradingStatus, useTradingStrategies } from "../../../utils/hooks/queries/useTrading.ts";
 import { connectionLook, connectionReasonText } from "../../../utils/trading/texts.ts";
 import { formatDateTime } from "../../../utils/trading/format.ts";
 
@@ -25,6 +25,8 @@ export const RevolutXConnection: FC = () => {
   const { data, isError: isConnectionError } = useTradingConnection(isAvailable);
   const { data: settings } = useTradingSettings(isAvailable);
   const [isReplacing, setIsReplacing] = useState(false);
+  const { data: strategies } = useTradingStrategies(isAvailable);
+  const navigate = useNavigate();
 
   // A disconnected account has no key and looks the same as one that never connected.
   const connection = data?.connection && data.connection.status !== "disconnected" ? data.connection : null;
@@ -89,7 +91,13 @@ export const RevolutXConnection: FC = () => {
 
             {connection?.status === "verified" && (
               <TradingCard title={t("Balances on Revolut X")}>
-                <TradingBalances balances={data.balances} updatedAt={data.balances_updated_at_utc} />
+                <TradingBalances
+                  balances={data.balances}
+                  updatedAt={data.balances_updated_at_utc}
+                  strategies={strategies ?? []}
+                  // The form lives on the trading page; the chosen coin travels there with the navigation.
+                  onTrade={(side, asset) => navigate(routes.profile.autoTrading, { state: { tradeCoin: { side, asset } } })}
+                />
               </TradingCard>
             )}
             {connection && settings && (

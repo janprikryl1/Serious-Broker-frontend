@@ -54,16 +54,23 @@ export type TradingPair = {
 
 export type TradingFrequency = "once" | "day" | "week" | "month";
 
+export type TradingSide = "buy" | "sell";
+
 export type TradingPreviewCoin = {
   asset_label: string;
-  allocation: number;
-  amount_eur: number;
-  min_amount_eur: number | null;
+  /** Missing in the preview of a one-time sell. */
+  allocation?: number;
+  amount_eur?: number;
+  /** One-time sell: the quantity to sell and what was free on the account. */
+  sell_base?: string;
+  available_base?: string;
+  min_amount_eur?: number | null;
   tradable: boolean;
   reason: string | null;
 };
 
 export type TradingPreview = {
+  side?: TradingSide;
   coins: TradingPreviewCoin[];
   used_amount_eur: number;
   used_share: number;
@@ -80,7 +87,9 @@ export type TradingPreview = {
 
 export type TradingFormStrategy = {
   name: string;
-  coins: { asset_label: string; allocation: number }[];
+  /** sell: a one-time sell of coins on the account, `sell_base` is the quantity of each. */
+  side?: TradingSide;
+  coins: { asset_label: string; allocation: number; sell_base?: string }[];
   amount_eur: number;
   frequency: TradingFrequency;
   day_of_period: number | null;
@@ -106,11 +115,12 @@ export type TradingStrategy = {
   buy_traffic_light_id: number | null;
   sell_traffic_light_id: number | null;
   order_mode: TradingOrderMode;
+  side?: TradingSide;
   status: TradingStrategyStatus;
   status_reason: string | null;
   next_slot_utc: string | null;
   activated_at_utc: string | null;
-  coins: { asset_label: string; allocation: number; initial_price_eur: number | null }[];
+  coins: { asset_label: string; allocation: number; initial_price_eur: number | null; sell_base?: string | null }[];
   bought_eur: number;
   sold_eur: number;
   trades: number;
