@@ -54,7 +54,7 @@ export const TradingAccess: FC = () => {
               <ShieldCheck className="mt-1 size-5 text-primary" />
               <div>
                 <h2 className="text-lg font-semibold">Kdo funkci uvidí</h2>
-                <p className="text-sm text-muted-foreground">Toto nastavení řídí dostupnost funkce na webu. Hlavní vypínač obchodování zůstává samostatný.</p>
+                <p className="text-sm text-muted-foreground">Komu přístup odeberete, tomu worker zruší otevřené pokyny a jeho strategie přestanou obchodovat. Hlavní vypínač obchodování zůstává samostatný.</p>
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-3">

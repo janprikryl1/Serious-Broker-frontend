@@ -63,7 +63,7 @@ const REASONS: Record<string, string> = {
   service_disabled: "hlavní vypínač byl vypnutý",
   disconnected: "účet byl odpojen",
   exchange_unavailable: "burza nebyla dostupná",
-  not_in_pilot: "uživatel není v TRADING_ALLOWED_USER_IDS workeru",
+  not_in_pilot: "uživatel nemá přístup (Pilotní přístup)",
   paused: "obchodování bylo pozastavené",
   consent_outdated: "uživatel nepotvrdil nové podmínky",
   strategy_changed: "strategie čeká na potvrzení změny",
