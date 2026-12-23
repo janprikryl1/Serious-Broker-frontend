@@ -7,7 +7,7 @@ import { SpinnerLoader } from "../reusable/SpinnerLoader.tsx";
 import { showToast } from "../toast/toastHelper.tsx";
 import { getTradingError } from "../../utils/api/tradingService.ts";
 import { TRADING_QUERY_KEY } from "../../utils/hooks/queries/useTrading.ts";
-import { ORDER_MODES, errorText, problemText, reasonText, scheduleText } from "../../utils/trading/texts.ts";
+import { ORDER_MODES, directionLabel, errorText, problemText, reasonText, scheduleText } from "../../utils/trading/texts.ts";
 import { formatDateTime, formatEur, formatPercent } from "../../utils/trading/format.ts";
 import type { TradingOrderMode, TradingPreview, TradingStrategy } from "../../utils/types/trading.ts";
 
@@ -20,6 +20,9 @@ type Props = {
   loadPreview: () => Promise<TradingPreview>;
   /** What is chosen when the modal opens: the strategy's current mode, or the default for a new one. */
   orderMode?: TradingOrderMode;
+  /** For another change than switching trading on: the button and the message after it. */
+  confirmText?: string;
+  doneText?: string;
   /** Switches trading on for exactly the composition shown here. */
   activate: (compositionHash: string, orderMode: TradingOrderMode) => Promise<unknown>;
 };
@@ -33,6 +36,8 @@ export const TradingPreviewModal: FC<Props> = ({
   hasSellLight,
   loadPreview,
   orderMode: initialOrderMode = "maker_taker",
+  confirmText,
+  doneText,
   activate,
 }) => {
   const { t, i18n } = useTranslation();
@@ -57,7 +62,7 @@ export const TradingPreviewModal: FC<Props> = ({
     setSendError(null);
     try {
       await activate(preview.composition_hash, orderMode);
-      showToast.success(isSell ? t("The sale will start within a minute.") : schedule.frequency === "once" ? t("The purchase will start within a minute.") : t("Automatic trading is on."));
+      showToast.success(doneText ? doneText : isOnceSell ? t("The sale will start within a minute.") : schedule.frequency === "once" ? t("The purchase will start within a minute.") : t("Automatic trading is on."));
       onDone();
     } catch (e) {
       const tradingError = getTradingError(e);
@@ -71,8 +76,10 @@ export const TradingPreviewModal: FC<Props> = ({
 
   // A plan in another currency cannot be traded, so amounts in EUR would mean nothing.
   const isSell = preview?.side === "sell";
-  const isEur = preview?.currency === "EUR" && !isSell;
   const isOnce = schedule.frequency === "once";
+  // A one-time sell is given in quantities, everything else in EUR.
+  const isOnceSell = isSell && isOnce;
+  const isEur = preview?.currency === "EUR" && !isOnceSell;
 
   return (
     <Modal show onHide={onClose} centered size="lg" scrollable contentClassName="custom-modal" backdropClassName="custom-backdrop">
@@ -85,6 +92,8 @@ export const TradingPreviewModal: FC<Props> = ({
         {preview && (
           <>
             <dl className="tw-mb-4 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-1">
+              <dt className="tw-font-normal tw-text-stone-400">{t("Direction")}</dt>
+              <dd className="tw-mb-0">{t(directionLabel({ side: preview.side, sell_traffic_light_id: hasSellLight ? 1 : null }))}</dd>
               <dt className="tw-font-normal tw-text-stone-400">{t("When")}</dt>
               <dd className="tw-mb-0">{scheduleText(t, schedule)}</dd>
               {!isOnce && preview.next_slot_utc && (
@@ -132,10 +141,10 @@ export const TradingPreviewModal: FC<Props> = ({
                 <li key={coin.asset_label} className="tw-flex tw-flex-wrap tw-justify-between tw-gap-x-4 tw-border-0 tw-border-b tw-border-solid tw-border-stone-600 tw-py-2">
                   <span className={coin.tradable ? "" : "tw-text-stone-400"}>
                     <strong>{coin.asset_label}</strong>{" "}
-                    {isSell ? t("sell {{quantity}}", { quantity: coin.sell_base }) : formatPercent(coin.allocation ?? 0, language)}
+                    {isOnceSell ? t("sell {{quantity}}", { quantity: coin.sell_base }) : formatPercent(coin.allocation ?? 0, language)}
                   </span>
                   {coin.tradable ? (
-                    isSell
+                    isOnceSell
                       ? <span className="tw-text-stone-300">{t("{{quantity}} available", { quantity: coin.available_base })}</span>
                       : isEur && <span>{formatEur(coin.amount_eur ?? 0, language)}</span>
                   ) : (
@@ -154,7 +163,7 @@ export const TradingPreviewModal: FC<Props> = ({
             {preview.problems.map((problem) => (
               <p key={problem} className="tw-mb-2 tw-text-red">{problemText(t, problem)}</p>
             ))}
-            {isSell && preview.warnings.map((warning) => (
+            {isOnceSell && preview.warnings.map((warning) => (
               <p key={warning} className="tw-mb-2 tw-text-secondary">{problemText(t, warning)}</p>
             ))}
             {isSell && (
@@ -162,7 +171,9 @@ export const TradingPreviewModal: FC<Props> = ({
             )}
             {isEur && preview.warnings.map((warning) => (
               <p key={warning} className="tw-mb-2 tw-text-secondary">
-                {problemText(t, warning)} ({formatEur(warning === "above_order_limit" ? preview.max_order_eur : preview.max_daily_eur, language)})
+                {problemText(t, warning)}
+                {warning === "above_order_limit" && ` (${formatEur(preview.max_order_eur, language)})`}
+                {warning === "above_daily_limit" && ` (${formatEur(preview.max_daily_eur, language)})`}
               </p>
             ))}
             {hasSellLight && (
@@ -178,7 +189,7 @@ export const TradingPreviewModal: FC<Props> = ({
       <Modal.Footer className="tw-border-0">
         <Button color={ButtonColor.gray1} fontColor="var(--white-color)" onClick={onClose}>{t("Cancel")}</Button>
         <Button onClick={confirm} disabled={!preview || isFetching || isSending || preview.problems.length > 0}>
-          {isSell ? t("Sell with real money") : isOnce ? t("Buy with real money") : t("Switch on automatic trading")}
+          {confirmText ? confirmText : isOnceSell ? t("Sell with real money") : isOnce ? t("Buy with real money") : t("Switch on automatic trading")}
         </Button>
       </Modal.Footer>
     </Modal>

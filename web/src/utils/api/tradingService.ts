@@ -10,6 +10,7 @@ import type {
   TradingPair,
   TradingPreview,
   TradingSettings,
+  TradingSide,
   TradingStatus,
   TradingStrategy,
 } from "../types/trading.ts";
@@ -64,10 +65,11 @@ export const previewPlan = async (planId: number) =>
 
 export const previewForm = async (strategy: TradingFormStrategy) =>
   (await api.get<TradingPreview>("trading/preview.php", {
-    params: strategy.side === "sell" ? {
+    params: strategy.side === "sell" && strategy.frequency === "once" ? {
       side: "sell",
       coins: strategy.coins.map((coin) => `${coin.asset_label}:${coin.sell_base}`).join(","),
     } : {
+      side: strategy.side ?? "buy",
       coins: strategy.coins.map((coin) => `${coin.asset_label}:${coin.allocation}`).join(","),
       amount_eur: strategy.amount_eur,
       frequency: strategy.frequency,
@@ -77,6 +79,10 @@ export const previewForm = async (strategy: TradingFormStrategy) =>
       sell_traffic_light_id: strategy.sell_traffic_light_id,
     },
   })).data;
+
+/** The saved strategy as it would trade in the other direction. */
+export const previewSide = async (strategyId: number, side: TradingSide) =>
+  (await api.get<TradingPreview>("trading/preview.php", { params: { strategy_id: strategyId, side } })).data;
 
 export const getTradingStrategies = async () =>
   (await api.get<TradingStrategy[]>("trading/strategies.php")).data;
@@ -108,6 +114,9 @@ export const resumeStrategy = async (id: number, orderMode: TradingOrderMode) =>
 
 export const setOrderMode = async (id: number, orderMode: TradingOrderMode) =>
   (await api.post("trading/strategies.php", { action: "order_mode", id, order_mode: orderMode })).data;
+
+export const setStrategySide = async (id: number, side: TradingSide, compositionHash: string, orderMode: TradingOrderMode) =>
+  (await api.post("trading/strategies.php", { action: "side", id, side, composition_hash: compositionHash, order_mode: orderMode })).data;
 
 export const stopStrategy = async (id: number) =>
   (await api.delete("trading/strategies.php", { params: { id } })).data;

@@ -87,7 +87,7 @@ export type TradingPreview = {
 
 export type TradingFormStrategy = {
   name: string;
-  /** sell: a one-time sell of coins on the account, `sell_base` is the quantity of each. */
+  /** sell: sells coins on the account. Once: `sell_base` of each; on a schedule: coins worth `amount_eur`. */
   side?: TradingSide;
   coins: { asset_label: string; allocation: number; sell_base?: string }[];
   amount_eur: number;
@@ -116,6 +116,8 @@ export type TradingStrategy = {
   sell_traffic_light_id: number | null;
   order_mode: TradingOrderMode;
   side?: TradingSide;
+  /** Whether the user may switch the strategy between buying and selling. */
+  can_switch_side?: boolean;
   status: TradingStrategyStatus;
   status_reason: string | null;
   next_slot_utc: string | null;
