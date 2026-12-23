@@ -4,6 +4,7 @@ import type {
   TradingHistoryItem,
   TradingLightRule,
   TradingOrderMode,
+  TradingSide,
   TradingStrategy,
 } from "../types/trading.ts";
 import { formatEur, formatPercent } from "./format.ts";
@@ -71,6 +72,7 @@ const ERRORS: Record<string, string> = {
   strategy_not_found: "The strategy no longer exists",
   invalid_order_mode: "Choose how the orders should be placed",
   not_active: "The strategy no longer trades",
+  side_not_switchable: "The direction of this strategy cannot be changed",
 };
 
 /** The choice offered to the user; the first one is the default. */
@@ -90,6 +92,12 @@ export const ORDER_MODES: { value: TradingOrderMode; label: string; description:
 export const orderModeLabel = (t: TFunction, mode: TradingOrderMode) =>
   t(ORDER_MODES.find((item) => item.value === mode)?.label ?? ORDER_MODES[0].label);
 
+export const sideLabel = (side: TradingSide | undefined) => side === "sell" ? "Sale" : "Purchase";
+
+/** What the strategy does. One with a sell traffic light both buys and sells. */
+export const directionLabel = ({ side, sell_traffic_light_id: sellLight }: Pick<TradingStrategy, "side" | "sell_traffic_light_id">) =>
+  side !== "sell" && sellLight ? "Purchase and sale" : sideLabel(side);
+
 const PROBLEMS: Record<string, string> = {
   invalid_buy_light: "The buy traffic light does not exist",
   invalid_sell_light: "The sell traffic light does not exist",
@@ -102,9 +110,10 @@ const PROBLEMS: Record<string, string> = {
   value_checked_when_selling: "The value in EUR and your limits are checked against the price at the moment of the sale.",
   invalid_schedule: "Choose the day and the hour",
   too_many_coins: "There can be at most 30 coins",
+  coin_not_on_account: "Some of the coins are not on the account now. If they are still missing at the time of the sale, it is skipped.",
   no_tradable_coin: "None of the coins can be traded",
   above_order_limit: "One trade is above your limit and would be reduced to it",
-  above_daily_limit: "The total is above your daily limit, some coins would not be bought",
+  above_daily_limit: "The total is above your daily limit, some coins would not be traded",
 };
 
 const CONNECTION_REASONS: Record<string, string> = {

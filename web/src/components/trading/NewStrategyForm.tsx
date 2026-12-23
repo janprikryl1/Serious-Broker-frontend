@@ -22,7 +22,7 @@ type SellRow = { asset_label: string; base: string; available: number };
 type StrategyKind = "fixed" | "light" | "once";
 
 const KINDS: { kind: StrategyKind; title: string; description: string }[] = [
-  { kind: "fixed", title: "Regularly", description: "The same amount on a schedule." },
+  { kind: "fixed", title: "Regularly", description: "Buys or sells for the same amount on a schedule." },
   { kind: "light", title: "By a traffic light", description: "Buys more, less or sells according to the price." },
   { kind: "once", title: "Once", description: "A single purchase or sale right away." },
 ];
@@ -83,7 +83,12 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
 
   const isPeriodic = kind === "fixed" || kind === "light";
   const usesLights = kind === "light";
-  const isSell = kind === "once" && side === "sell";
+  // Once: quantities of coins on the account. Regularly: coins worth the amount, filled in like a purchase.
+  const isOnceSell = kind === "once" && side === "sell";
+  const isRegularSell = kind === "fixed" && side === "sell";
+  const amountLabel = usesLights
+    ? t("Base amount (EUR)")
+    : kind === "once" ? t("Amount (EUR)") : isRegularSell ? t("Amount for each sale (EUR)") : t("Amount for each purchase (EUR)");
   // Only coins that are on the account and can be sold for EUR.
   const holdings = (connection?.balances ?? []).filter((balance) =>
     balance.available > 0 && balance.asset !== "EUR" && pairs?.some((pair) => pair.asset_label === balance.asset));
@@ -132,7 +137,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (isSell) {
+    if (isOnceSell) {
       if (!sellComplete) return;
       setPreviewed({
         name: name.trim(),
@@ -150,6 +155,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
     if (!isComplete) return;
     setPreviewed({
       name: name.trim(),
+      side,
       coins: coins.map((coin) => ({ asset_label: coin.asset_label, allocation: Number(coin.percent) })),
       amount_eur: Number(amount),
       frequency,
@@ -214,7 +220,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
           />
         </div>
 
-        {kind === "once" && (
+        {!usesLights && (
           <div className="tw-flex tw-flex-col tw-gap-3">
             <span className="gray-2-color-text tw-text-xs sm:tw-text-sm">{t("Buy or sell")}</span>
             <div
@@ -247,7 +253,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
           </div>
         )}
 
-        {isSell ? (
+        {isOnceSell ? (
         <div className="tw-flex tw-flex-col tw-gap-3">
           <label htmlFor="strategy-sell-coin" className="gray-2-color-text tw-text-xs sm:tw-text-sm">{t("Coins to sell")}</label>
           <GlassCard className="tw-mx-0 tw-my-0 tw-w-full tw-px-0 tw-py-3">
@@ -456,10 +462,10 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
             )}
           </div>
 
-          {!isSell && (
+          {!isOnceSell && (
           <div className="tw-flex tw-flex-col tw-gap-6">
             <h6 className="tw-mb-0 tw-pb-0 tw-text-sm sm:tw-text-base lg:tw-text-lg">
-              {usesLights ? t("Base amount (EUR)") : kind === "once" ? t("Amount (EUR)") : t("Amount for each purchase (EUR)")}
+              {amountLabel}
             </h6>
             <div className="tw-flex tw-items-center tw-gap-3">
               <input
@@ -469,7 +475,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
                 max={1000000}
                 step="0.01"
                 inputMode="decimal"
-                aria-label={usesLights ? t("Base amount (EUR)") : t("Amount for each purchase (EUR)")}
+                aria-label={amountLabel}
                 className="outline-input tw-w-full sm:tw-w-[170px] tw-text-sm sm:tw-text-base"
                 value={amount}
                 onChange={(e) => change({ amount: e.target.value })}
@@ -479,6 +485,11 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
             {usesLights && (
               <span className="gray-3-color-text tw-text-sm sm:tw-text-base">
                 {t("The traffic light multiplies this amount: for example +20 % on a drop, or the share to sell on a rise.")}
+              </span>
+            )}
+            {isRegularSell && (
+              <span className="gray-3-color-text tw-text-sm sm:tw-text-base">
+                {t("Each time, coins worth this amount are sold from your Revolut X account.")}
               </span>
             )}
             {tooSmall.length > 0 && (
@@ -526,7 +537,7 @@ export const NewStrategyForm: FC<{ prefill?: StrategyPrefill | null }> = ({ pref
         {/* Until a type is chosen there is nothing to summarise or clear. */}
         {kind !== "" && (
           <div className="tw-flex tw-flex-wrap tw-justify-center tw-gap-3">
-            <Button type="submit" disabled={isSell ? !sellComplete : !isComplete} className="tw-px-10 tw-text-sm sm:tw-text-base">{t("Show the summary")}</Button>
+            <Button type="submit" disabled={isOnceSell ? !sellComplete : !isComplete} className="tw-px-10 tw-text-sm sm:tw-text-base">{t("Show the summary")}</Button>
             <Button color={ButtonColor.gray1} fontColor="var(--white-color)" onClick={reset} className="tw-text-sm sm:tw-text-base">{t("Clear")}</Button>
           </div>
         )}

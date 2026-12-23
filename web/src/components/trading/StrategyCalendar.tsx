@@ -2,6 +2,7 @@ import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { FaTrafficLight } from "react-icons/fa6";
 import { formatEur } from "../../utils/trading/format.ts";
+import { directionLabel } from "../../utils/trading/texts.ts";
 import type { TradingStrategy } from "../../utils/types/trading.ts";
 
 const DAY_MS = 86_400_000;
@@ -87,7 +88,9 @@ export const StrategyCalendar: FC<Props> = ({ strategies }) => {
                     </div>
                     <div className="tw-truncate">{strategy.name}</div>
                     <div className="tw-text-stone-400">
-                      {strategy.side === "sell" ? t("One-time sale") : formatEur(strategy.amount_eur, language)}
+                      {strategy.side === "sell" && strategy.frequency === "once"
+                        ? t("One-time sale")
+                        : `${t(directionLabel(strategy))} ${formatEur(strategy.amount_eur, language)}`}
                     </div>
                   </li>
                 ))}

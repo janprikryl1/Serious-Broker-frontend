@@ -15,14 +15,21 @@ import {
   pauseStrategy,
   previewForm,
   previewPlan,
+  previewSide,
   resumeStrategy,
   setOrderMode,
+  setStrategySide,
   stopStrategy,
 } from "../../utils/api/tradingService.ts";
 import { TRADING_QUERY_KEY, useIsTradingRunning } from "../../utils/hooks/queries/useTrading.ts";
-import { ORDER_MODES, errorText, orderModeLabel, reasonText, scheduleText, strategyLook } from "../../utils/trading/texts.ts";
+import { ORDER_MODES, directionLabel, errorText, orderModeLabel, reasonText, scheduleText, sideLabel, strategyLook } from "../../utils/trading/texts.ts";
 import { formatDateTime, formatEur, formatPercent } from "../../utils/trading/format.ts";
-import type { TradingOrderMode, TradingStrategy } from "../../utils/types/trading.ts";
+import type { TradingOrderMode, TradingSide, TradingStrategy } from "../../utils/types/trading.ts";
+
+const SIDES: TradingSide[] = ["buy", "sell"];
+
+/** Sold by quantity; every other strategy has an amount in EUR. */
+const isOnceSell = (strategy: TradingStrategy) => strategy.side === "sell" && strategy.frequency === "once";
 
 const loadPreview = (strategy: TradingStrategy) => strategy.investment_plan_id !== null
   ? previewPlan(strategy.investment_plan_id)
@@ -38,6 +45,8 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
   const queryClient = useQueryClient();
   const isRunning = useIsTradingRunning();
   const [activating, setActivating] = useState<TradingStrategy | null>(null);
+  // The new direction is saved only after its summary is confirmed.
+  const [switching, setSwitching] = useState<{ strategy: TradingStrategy; side: TradingSide } | null>(null);
   const [showInactive, setShowInactive] = useState(false);
   // Every strategy starts folded; its line says what and when, the rest is a click away.
   const [openIds, setOpenIds] = useState<Set<number>>(new Set());
@@ -47,7 +56,7 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
     return next;
   });
   const summary = (strategy: TradingStrategy) => [
-    strategy.side === "sell" ? t("One-time sale") : `${formatEur(strategy.amount_eur, language)}, ${scheduleText(t, strategy)}`,
+    isOnceSell(strategy) ? t("One-time sale") : `${formatEur(strategy.amount_eur, language)}, ${scheduleText(t, strategy)}`,
     strategy.coins.map((coin) => coin.asset_label).join(", "),
     isRunning && strategy.status === "active" && strategy.next_slot_utc ? `${t("Next time")} ${formatDateTime(strategy.next_slot_utc, language)}` : null,
   ].filter(Boolean).join(" · ");
@@ -96,6 +105,7 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
               <div className="tw-min-w-0 tw-flex-1">
                 <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-3">
                   <strong className="tw-text-base sm:tw-text-lg">{strategy.name}</strong>
+                  <TradingBadge label={directionLabel(strategy)} tone="neutral" />
                   <TradingBadge {...strategyLook(strategy.status, isRunning)} />
                   {strategy.status !== "active" && strategy.status_reason && (
                     <span className="tw-text-sm tw-text-stone-300">{reasonText(t, strategy.status_reason)}</span>
@@ -108,9 +118,22 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
             <Collapse in={openIds.has(strategy.id)}>
             <div><div className="tw-px-4 tw-pb-4">
             <dl className="tw-mb-3 tw-grid tw-grid-cols-[auto_1fr] tw-gap-x-4 tw-gap-y-1 [&_dd]:tw-mb-0 [&_dt]:tw-font-normal [&_dt]:tw-text-stone-400">
+              <dt>{t("Direction")}</dt>
+              <dd>
+                {strategy.can_switch_side ? (
+                  <Form.Select
+                    aria-label={t("Direction")}
+                    className="select-box-outline tw-w-full !tw-pr-10 sm:tw-w-auto"
+                    value={strategy.side ?? "buy"}
+                    onChange={(e) => setSwitching({ strategy, side: e.target.value as TradingSide })}
+                  >
+                    {SIDES.map((side) => <option key={side} value={side}>{t(sideLabel(side))}</option>)}
+                  </Form.Select>
+                ) : t(directionLabel(strategy))}
+              </dd>
               <dt>{t("Amount")}</dt>
               <dd>
-                {strategy.side === "sell"
+                {isOnceSell(strategy)
                   ? `${t("One-time sale")}, ${scheduleText(t, strategy)}`
                   : `${formatEur(strategy.amount_eur, language)}, ${scheduleText(t, strategy)}`}
               </dd>
@@ -137,13 +160,17 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
               </dd>
               <dt>{t("Coins")}</dt>
               <dd>
-                {strategy.coins.map((coin) => strategy.side === "sell"
+                {strategy.coins.map((coin) => isOnceSell(strategy)
                   ? `${coin.asset_label} ${coin.sell_base ?? ""}`
                   : `${coin.asset_label} ${formatPercent(coin.allocation, language)}`).join(", ")}
               </dd>
-              <dt>{t("Bought")}</dt>
-              <dd>{formatEur(strategy.bought_eur, language)}</dd>
-              {strategy.sold_eur > 0 && (
+              {(strategy.side !== "sell" || strategy.bought_eur > 0) && (
+                <>
+                  <dt>{t("Bought")}</dt>
+                  <dd>{formatEur(strategy.bought_eur, language)}</dd>
+                </>
+              )}
+              {(strategy.side === "sell" || strategy.sold_eur > 0) && (
                 <>
                   <dt>{t("Sold")}</dt>
                   <dd>{formatEur(strategy.sold_eur, language)}</dd>
@@ -193,6 +220,20 @@ export const StrategyList: FC<{ strategies: TradingStrategy[] }> = ({ strategies
             <div><div className="tw-px-4 tw-pb-4">{renderList(inactive)}</div></div>
           </Collapse>
         </div>
+      )}
+      {switching && (
+        <TradingPreviewModal
+          title={switching.strategy.name}
+          schedule={switching.strategy}
+          hasSellLight={false}
+          loadPreview={() => previewSide(switching.strategy.id, switching.side)}
+          orderMode={switching.strategy.order_mode}
+          confirmText={switching.side === "sell" ? t("Switch to selling") : t("Switch to buying")}
+          doneText={switching.side === "sell" ? t("The strategy now sells.") : t("The strategy now buys.")}
+          activate={(hash, orderMode) => setStrategySide(switching.strategy.id, switching.side, hash, orderMode)}
+          onClose={() => setSwitching(null)}
+          onDone={() => setSwitching(null)}
+        />
       )}
       {activating && (
         <TradingPreviewModal
